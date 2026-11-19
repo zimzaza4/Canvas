@@ -41,30 +41,30 @@ public final class Themes {
     );
 
     /**
-     * The same structure with dark surfaces and light text.
+     * Authentic Bedrock Dark Ore UI: matte charcoal surfaces, stone controls, emerald green accent.
      */
     public static final Theme ORE_DARK = new Theme(
         "ore_dark",
         new Theme.Palette(
             0xFF313233,
+            0xFFD0D1D4,
+            0xFF232425,
             0xFF48494A,
             0xFF1E1E1F,
-            0xFF3C3D3E,
-            0xFF000000,
-            0xFF000000,
-            0xFF5A5B5C,
-            0xFF6D6E70,
-            0xFF242526,
-            0xFF1B1C1D,
-            0xFF111112,
-            0xFF3B8327,
-            0xFF629B51,
-            0xFF4F8F3C,
-            0xFF1D4C13,
-            0xFFFCFCFC,
+            0xFF1E1E1F,
+            0xFFE8E9EB,
+            0xFF414244,
+            0xFF272829,
+            0xFF1E1E1F,
             0xFFB1B2B5,
-            0xFFFCFCFC,
-            0xFF3A3B3C,
+            0xFF3C8527,
+            0xFF52A535,
+            0xFF337321,
+            0xFF2A641C,
+            0xFFFFFFFF,
+            0xFFD0D1D4,
+            0xFFFFFFFF,
+            0xFF48494A,
             0xFF8C8D90
         ),
         new Theme.Metrics(1, 1, 20, 20, 6)

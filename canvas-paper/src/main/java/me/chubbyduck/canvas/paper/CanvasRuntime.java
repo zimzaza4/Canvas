@@ -240,7 +240,7 @@ public class CanvasRuntime {
                 throw new IllegalStateException("Canvas is already started (by another plugin?)");
             }
             if (this.themes.isEmpty()) {
-                this.themes.add(Themes.ORE);
+                this.themes.add(Themes.ORE_DARK);
             }
             final CanvasRuntime runtime = new CanvasRuntime(this.plugin, this.themes, this.classes, this.requirePack);
             current = runtime;

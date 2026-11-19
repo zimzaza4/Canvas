@@ -1,6 +1,7 @@
 package me.chubbyduck.canvas.elements.control;
 
 import java.util.List;
+import me.chubbyduck.canvas.elements.skin.OreSkins;
 import me.chubbyduck.canvas.layout.Rect;
 import me.chubbyduck.canvas.node.Node;
 import me.chubbyduck.canvas.paint.PaintContext;
@@ -48,7 +49,7 @@ public class DropdownList extends Node {
         // so they win where they overlap.
         context.hit(canvas, this.close);
 
-        final int textColor = context.theme().palette().text();
+        final int textColor = OreSkins.controlText(context.theme().palette());
         final int onAccent = context.theme().palette().textOnAccent();
         for (int i = 0; i < this.options.size(); i++) {
             final DropdownNode.Option option = this.options.get(i);

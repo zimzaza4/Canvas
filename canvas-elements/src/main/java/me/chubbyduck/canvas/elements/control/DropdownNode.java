@@ -94,8 +94,8 @@ public class DropdownNode extends Node {
 
     @Override
     protected void register(final AssetRegistrar assets) {
-        chevronDownSprite = assets.registerSprite(Key.key("canvas", "dropdown_node/chevron_down"), theme -> chevron(theme.palette().text(), false));
-        chevronUpSprite = assets.registerSprite(Key.key("canvas", "dropdown_node/chevron_up"), theme -> chevron(theme.palette().text(), true));
+        chevronDownSprite = assets.registerSprite(Key.key("canvas", "dropdown_node/chevron_down"), theme -> chevron(OreSkins.controlText(theme.palette()), false));
+        chevronUpSprite = assets.registerSprite(Key.key("canvas", "dropdown_node/chevron_up"), theme -> chevron(OreSkins.controlText(theme.palette()), true));
     }
 
     @Override
@@ -126,7 +126,7 @@ public class DropdownNode extends Node {
         final Rect rect = context.rect();
         context.nineSlice(Button.skin(false, false), rect);
         if (this.selected != null) {
-            drawOption(context, this.selected, rect.x() + PADDING, rect.y(), rect.height(), context.theme().palette().text());
+            drawOption(context, this.selected, rect.x() + PADDING, rect.y(), rect.height(), OreSkins.controlText(context.theme().palette()));
         }
         final Sprite chevron = this.open ? chevronUpSprite : chevronDownSprite;
         final Size size = context.spriteSize(chevron);

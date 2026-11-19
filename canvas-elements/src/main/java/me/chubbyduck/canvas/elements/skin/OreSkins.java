@@ -42,10 +42,11 @@ public final class OreSkins {
                     .outline(palette.outline());
                 default -> {
                     final int face = palette.surfaceRaised();
+                    final int corner = isLight(palette.surface()) ? palette.highlightStrong() : palette.highlight();
                     pixels.fill(face)
                         .outline(1, 1, 3, 3, palette.highlight())
-                        .set(3, 1, palette.highlightStrong())
-                        .set(1, 3, palette.highlightStrong())
+                        .set(3, 1, corner)
+                        .set(1, 3, corner)
                         .fill(1, 4, 3, 2, palette.shade())
                         .outline(palette.outlineStrong());
                 }
@@ -70,14 +71,21 @@ public final class OreSkins {
     public static NineSlicePainter panel() {
         return theme -> {
             final Theme.Palette palette = theme.palette();
-            final PixelCanvas pixels = PixelCanvas.canvas(5, 7)
-                .fill(palette.surface())
-                .fill(1, 1, 3, 1, palette.highlightStrong())
-                .fill(1, 1, 1, 3, palette.highlightStrong())
-                .fill(3, 1, 1, 3, palette.edgeShade())
-                .fill(1, 3, 3, 1, palette.rule())
-                .fill(1, 4, 3, 2, palette.shade())
-                .outline(palette.outline());
+            final PixelCanvas pixels = PixelCanvas.canvas(5, 7);
+            if (!isLight(palette.surface())) {
+                pixels.fill(palette.surface())
+                    .fill(1, 1, 3, 1, palette.highlightStrong())
+                    .fill(1, 5, 3, 1, palette.edgeShade())
+                    .outline(palette.outline());
+            } else {
+                pixels.fill(palette.surface())
+                    .fill(1, 1, 3, 1, palette.highlightStrong())
+                    .fill(1, 1, 1, 3, palette.highlightStrong())
+                    .fill(3, 1, 1, 3, palette.edgeShade())
+                    .fill(1, 3, 3, 1, palette.rule())
+                    .fill(1, 4, 3, 2, palette.shade())
+                    .outline(palette.outline());
+            }
             return new NineSliceImage(pixels.image(), Insets.of(2, 2, 4, 2));
         };
     }
@@ -89,16 +97,25 @@ public final class OreSkins {
     public static NineSlicePainter panelHeader() {
         return theme -> {
             final Theme.Palette palette = theme.palette();
-            final PixelCanvas pixels = PixelCanvas.canvas(5, 5)
-                .fill(palette.header())
-                .fill(1, 1, 3, 1, palette.highlightStrong())
-                .fill(1, 1, 1, 2, palette.highlightStrong())
-                .fill(3, 1, 1, 2, palette.edgeShade())
-                .fill(1, 3, 3, 1, palette.edgeShade())
-                .fill(1, 4, 3, 1, palette.rule())
-                .fill(0, 0, 5, 1, palette.outline())
-                .fill(0, 0, 1, 5, palette.outline())
-                .fill(4, 0, 1, 5, palette.outline());
+            final PixelCanvas pixels = PixelCanvas.canvas(5, 5);
+            if (!isLight(palette.surface())) {
+                pixels.fill(palette.header())
+                    .fill(1, 1, 3, 1, lighten(palette.header(), 0.08f))
+                    .fill(1, 4, 3, 1, palette.rule())
+                    .fill(0, 0, 5, 1, palette.outline())
+                    .fill(0, 0, 1, 5, palette.outline())
+                    .fill(4, 0, 1, 5, palette.outline());
+            } else {
+                pixels.fill(palette.header())
+                    .fill(1, 1, 3, 1, palette.highlightStrong())
+                    .fill(1, 1, 1, 2, palette.highlightStrong())
+                    .fill(3, 1, 1, 2, palette.edgeShade())
+                    .fill(1, 3, 3, 1, palette.edgeShade())
+                    .fill(1, 4, 3, 1, palette.rule())
+                    .fill(0, 0, 5, 1, palette.outline())
+                    .fill(0, 0, 1, 5, palette.outline())
+                    .fill(4, 0, 1, 5, palette.outline());
+            }
             return new NineSliceImage(pixels.image(), Insets.of(2, 2, 2, 2));
         };
     }
@@ -149,11 +166,12 @@ public final class OreSkins {
     public static Painter sliderThumb() {
         return theme -> {
             final Theme.Palette palette = theme.palette();
+            final int corner = isLight(palette.surface()) ? palette.highlightStrong() : palette.highlight();
             return PixelCanvas.canvas(6, 14)
                 .fill(palette.surfaceRaised())
                 .outline(1, 1, 4, 10, palette.highlight())
-                .set(4, 1, palette.highlightStrong())
-                .set(1, 10, palette.highlightStrong())
+                .set(4, 1, corner)
+                .set(1, 10, corner)
                 .fill(1, 11, 4, 2, palette.shade())
                 .outline(palette.outlineStrong())
                 .image();
@@ -177,17 +195,18 @@ public final class OreSkins {
                     .outline(palette.outline());
             }
             final int knobX = on ? 14 : 0;
+            final int corner = isLight(palette.surface()) ? palette.highlightStrong() : palette.highlight();
             pixels.fill(knobX, 0, 14, 14, palette.surfaceRaised())
                 .outline(knobX + 1, 1, 12, 10, palette.highlight())
-                .set(knobX + 12, 1, palette.highlightStrong())
-                .set(knobX + 1, 10, palette.highlightStrong())
+                .set(knobX + 12, 1, corner)
+                .set(knobX + 1, 10, corner)
                 .fill(knobX + 1, 11, 12, 2, palette.shade())
                 .outline(knobX, 0, 14, 14, palette.outlineStrong());
             // OreUI's knob mark: a bar when on, a hollow square when off.
             if (on) {
                 pixels.fill(knobX + 6, 3, 2, 6, palette.accent());
             } else {
-                pixels.outline(knobX + 5, 3, 4, 6, palette.shade());
+                pixels.outline(knobX + 5, 3, 4, 6, isLight(palette.surface()) ? palette.shade() : darken(palette.shade(), 0.35f));
             }
             return pixels.image();
         };
@@ -198,7 +217,7 @@ public final class OreSkins {
      */
     public static Painter arrow(final boolean left) {
         return theme -> {
-            final int color = theme.palette().text();
+            final int color = controlText(theme.palette());
             final String[] right = {
                 "...#...",
                 "....#..",
@@ -214,6 +233,17 @@ public final class OreSkins {
             }
             return PixelCanvas.canvas(7, 7).shape(0, 0, color, rows).image();
         };
+    }
+
+    public static boolean isLight(final int argb) {
+        final int r = (argb >> 16) & 0xFF;
+        final int g = (argb >> 8) & 0xFF;
+        final int b = argb & 0xFF;
+        return (r * 299 + g * 587 + b * 114) >= 128_000;
+    }
+
+    public static int controlText(final Theme.Palette palette) {
+        return isLight(palette.surfaceRaised()) ? 0xFF1E1E1F : palette.text();
     }
 
     public static int lighten(final int argb, final float amount) {

@@ -120,14 +120,80 @@ public class GlyphCompiler {
      * for one.
      */
     static Style textStyle(final Key font, final Style run) {
+        return textStyle(font, run, 0);
+    }
+
+    static Style textStyle(final Key font, final Style run, final int encodedVerticalOffset) {
+        final TextColor rawColor = run.color() != null ? run.color() : NamedTextColor.WHITE;
+        final int adjustedRgb = encodedVerticalOffset > 0
+            ? encodeOffsetRgb(rawColor.value(), encodedVerticalOffset)
+            : sanitizeRgb(rawColor.value());
+        final ShadowColor rawShadow = run.shadowColor();
+        final ShadowColor shadowColor;
+        if (rawShadow == null) {
+            shadowColor = ShadowColor.none();
+        } else if ((rawShadow.value() >>> 24) == 0) {
+            shadowColor = rawShadow;
+        } else {
+            final int alphaMask = rawShadow.value() & 0xFF000000;
+            final int adjustedShadowRgb = encodedVerticalOffset > 0
+                ? encodeOffsetRgb(rawShadow.value(), encodedVerticalOffset)
+                : sanitizeRgb(rawShadow.value());
+            shadowColor = ShadowColor.shadowColor(alphaMask | adjustedShadowRgb);
+        }
         final Style.Builder style = Style.style()
             .font(font)
-            .color(run.color() != null ? run.color() : NamedTextColor.WHITE)
-            .shadowColor(run.shadowColor() != null ? run.shadowColor() : ShadowColor.none());
+            .color(TextColor.color(adjustedRgb))
+            .shadowColor(shadowColor);
         for (final TextDecoration decoration : TextDecoration.values()) {
             style.decoration(decoration, run.decoration(decoration) == TextDecoration.State.TRUE);
         }
         return style.build();
+    }
+
+    /**
+     * Packs a sub-row vertical offset (1..8) into low channel bits matching the core text vertex shader.
+     */
+    private static int encodeOffsetRgb(final int rgb, final int verticalOffset) {
+        final int v = Math.clamp(verticalOffset, 1, 8) - 1;
+        final int r = nearestMod8((rgb >> 16) & 0xFF, 3);
+        final int g = nearestMod8((rgb >> 8) & 0xFF, 2 | ((v >> 2) & 1));
+        final int b = nearestMod8(rgb & 0xFF, 4 | (v & 3));
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private static int sanitizeRgb(final int rgb) {
+        final int r = (rgb >> 16) & 0xFF;
+        final int g = (rgb >> 8) & 0xFF;
+        final int b = rgb & 0xFF;
+        if ((r & 7) != 3 || (g & 6) != 2 || (b & 4) != 4) {
+            return rgb & 0xFFFFFF;
+        }
+        // Flip bit 1 of green so (g & 6) != 2 (max distance 2/255) without altering visible hue.
+        return (r << 16) | ((g ^ 2) << 8) | b;
+    }
+
+    private static TextColor sanitizeColor(final TextColor color) {
+        final int raw = color.value() & 0xFFFFFF;
+        final int safe = sanitizeRgb(raw);
+        return safe == raw ? color : TextColor.color(safe);
+    }
+
+    private static int nearestMod8(final int channel, final int remainder) {
+        final int base = (channel & ~7) | remainder;
+        int best = -1;
+        int bestDist = Integer.MAX_VALUE;
+        for (int i = -1; i <= 1; i++) {
+            final int candidate = base + i * 8;
+            if (candidate >= 0 && candidate <= 255) {
+                final int dist = Math.abs(candidate - channel);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = candidate;
+                }
+            }
+        }
+        return best;
     }
 
     private static Style plain(final Key font, final TextColor color) {
@@ -285,11 +351,11 @@ public class GlyphCompiler {
     private void emitText(final PaintedFrame.TextOp operation, final List<Emit> output, final int lineCount) {
         final String text = ArabicShaper.shape(operation.text());
         final boolean nativeFont = TextMetrics.nativeBaseline(operation.style().font(), text);
-        final int row = Math.floorDiv(operation.y() + (nativeFont ? 4 : 0), ROW);
+        final int row = Math.floorDiv(operation.y(), ROW);
         if (row < 0 || row >= lineCount) {
             return;
         }
-        final int verticalOffset = nativeFont ? 0 : operation.y() - row * ROW;
+        final int verticalOffset = operation.y() - row * ROW;
         int advance = 0;
         for (int i = 0; i < text.length(); ) {
             final int codepoint = text.codePointAt(i);
@@ -362,8 +428,10 @@ public class GlyphCompiler {
                 : emission.isText
                   ? textStyle(emission.nativeFont
                               ? Objects.requireNonNullElse(Objects.requireNonNull(emission.style).font(), TextMetrics.DEFAULT_FONT)
-                              : this.atlas.textFont(Objects.requireNonNull(emission.style).font(), verticalOffset), emission.style)
-                  : plain(this.atlas.spriteFont(verticalOffset), emission.tint);
+                              : this.atlas.textFont(Objects.requireNonNull(emission.style).font(), verticalOffset),
+                              emission.style,
+                              emission.nativeFont ? verticalOffset : 0)
+                  : plain(this.atlas.spriteFont(verticalOffset), sanitizeColor(emission.tint));
             if (emission.x != cursor) {
                 // Cursor moves always use the Canvas space font, including beside custom fonts.
                 output.append(this.atlas.space(emission.x - cursor), base);

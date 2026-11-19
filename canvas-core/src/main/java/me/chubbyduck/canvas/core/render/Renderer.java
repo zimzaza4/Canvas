@@ -313,9 +313,8 @@ public class Renderer {
             }
             final TextColor fallback = TextColor.color(this.theme.palette().text() & 0xFFFFFF);
             final var runs = StyledText.runs(line);
-            final boolean nativeBaseline = runs.stream().anyMatch(run -> run.isObject()
-                || TextMetrics.nativeBaseline(run.style().font(), run.text()));
-            final int drawY = nativeBaseline ? Math.floorDiv(y + 4, 9) * 9 : y;
+            final boolean nativeObject = runs.stream().anyMatch(StyledText.Run::isObject);
+            final int drawY = nativeObject ? Math.floorDiv(y + 4, 9) * 9 : y;
             int cursor = x;
             for (final StyledText.Run run : runs) {
                 final ObjectContents object = run.object();

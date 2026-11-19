@@ -18,7 +18,7 @@ public class CanvasPlugin extends JavaPlugin {
     public void onEnable() {
         this.saveDefaultConfig();
         CanvasRuntime.bootstrap(this)
-            .registerTheme(Themes.ORE, Themes.ORE_DARK)
+            .registerTheme(Themes.ORE_DARK, Themes.ORE)
             .register(Nodes.defaults())
             .requirePack(this.getConfig().getBoolean("require-pack", false))
             .start();

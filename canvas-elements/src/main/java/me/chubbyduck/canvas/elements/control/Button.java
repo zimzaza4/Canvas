@@ -74,7 +74,7 @@ public class Button extends Node {
         if (disabled) {
             return context.theme().palette().textDisabled();
         }
-        return selected ? context.theme().palette().textOnAccent() : context.theme().palette().text();
+        return selected ? context.theme().palette().textOnAccent() : OreSkins.controlText(context.theme().palette());
     }
 
     static Component selectedLabel(final Component label, final boolean selected) {
