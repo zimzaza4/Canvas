@@ -35,23 +35,23 @@ public final class LifecyclePages {
         @Override
         public Node getNode(final Scope scope) {
             final State<Integer> count = scope.useState(0);
-            final State<String> name = scope.useState("(none)");
-            return PageChrome.page(scope, "Reopen", "Change the count, ask in chat, answer: the page comes back with the same count.",
+            final State<String> name = scope.useState("（未设置）");
+            return PageChrome.page(scope, "重开恢复", "先改动计数再去聊天输入，输入后会带着原状态重开此页面。",
                 Panel.builder()
-                    .title("Count " + count.get() + ", name " + name.get())
+                    .title("计数 " + count.get() + "，名称 " + name.get())
                     .add(Row.builder()
                         .gap(4)
                         .add(Button.of("+1", () -> count.update(current -> current + 1)))
-                        .add(Button.of("Ask in chat", () -> {
+                        .add(Button.of("在聊天中输入", () -> {
                             final Canvas canvas = CanvasApi.getCurrentCanvas(scope.viewer()).orElseThrow();
-                            Kitchensink.hooks().askChat(scope.viewer(), "Type a name in chat", answer -> {
+                            Kitchensink.hooks().askChat(scope.viewer(), "请在聊天栏输入一个名字", answer -> {
                                 name.set(answer);
                                 canvas.open(scope.viewer());
                             });
                         }))
-                        .add(Button.of("Reopen fresh", () -> scope.canvas().open(scope.viewer(), OpenMode.FRESH)))
+                        .add(Button.of("全新打开", () -> scope.canvas().open(scope.viewer(), OpenMode.FRESH)))
                         .build())
-                    .add(Text.muted("/ks reopen also reopens the last closed canvas from outside a handler."))
+                    .add(Text.muted("执行 /ks reopen 也可以在外部命令中重开上次关闭的画布。"))
                     .build()
             );
         }
@@ -76,18 +76,18 @@ public final class LifecyclePages {
             final var row = Row.builder().gap(4).align(Align.CENTER);
             if (this.previous != null) {
                 row.add(ArrowButton.left(() -> this.previous.open(scope.viewer())));
-                row.add(Text.of("Back"));
+                row.add(Text.of("返回"));
             }
-            row.add(Button.of("Count " + count.get(), () -> count.update(current -> current + 1)));
+            row.add(Button.of("计数 " + count.get(), () -> count.update(current -> current + 1)));
             if (this.level < 3) {
-                row.add(Button.of("Next level", () -> {
+                row.add(Button.of("下一层", () -> {
                     final Canvas next = Kitchensink.decorate(
-                        new Canvas(new NavigationPage(this.level + 1, scope.canvas())), "Navigation " + (this.level + 1));
+                        new Canvas(new NavigationPage(this.level + 1, scope.canvas())), "多级导航 " + (this.level + 1));
                     next.open(scope.viewer());
                 }));
             }
-            return PageChrome.page(scope, "Navigation, level " + this.level, "Count here, go to the next level, come back: the count is kept.",
-                Panel.builder().title("Level " + this.level + " of 3").add(row.build()).build()
+            return PageChrome.page(scope, "多级导航（第 " + this.level + " 层）", "先点计数再跳转下一层后返回：计数状态会保留。",
+                Panel.builder().title("第 " + this.level + " / 3 层").add(row.build()).build()
             );
         }
     }
@@ -100,15 +100,15 @@ public final class LifecyclePages {
         @Override
         public Node getNode(final Scope scope) {
             final CloseReason last = Kitchensink.lastReason(scope.viewer());
-            return PageChrome.page(scope, "Close", "Close it a few ways, then reopen with /ks reopen to see the reason.",
+            return PageChrome.page(scope, "关闭原因", "用不同方式关闭后再执行 /ks reopen，可查看上次关闭原因。",
                 Panel.builder()
-                    .title("Last close reason: " + (last == null ? "none yet" : last.name()))
+                    .title("上次关闭原因：" + (last == null ? "暂无记录" : last.name()))
                     .add(Row.builder()
                         .gap(4)
-                        .add(Button.of("Close by code", () -> scope.session().close()))
-                        .add(Button.of("Open inventory", () -> Kitchensink.hooks().openInventory(scope.viewer())))
+                        .add(Button.of("代码关闭", () -> scope.session().close()))
+                        .add(Button.of("打开背包界面", () -> Kitchensink.hooks().openInventory(scope.viewer())))
                         .build())
-                    .add(Text.muted("Escape gives ESCAPE; opening another page gives REPLACED."))
+                    .add(Text.muted("按 Esc 会记录 ESCAPE；打开其他页面会记录 REPLACED。"))
                     .build()
             );
         }

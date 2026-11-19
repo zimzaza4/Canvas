@@ -1,20 +1,23 @@
 package me.chubbyduck.canvas.kitchensink.pages;
 
-import me.chubbyduck.canvas.elements.control.ArrowButton;
 import me.chubbyduck.canvas.elements.display.Panel;
 import me.chubbyduck.canvas.elements.display.Text;
 import me.chubbyduck.canvas.elements.layout.Column;
-import me.chubbyduck.canvas.elements.layout.Row;
+import me.chubbyduck.canvas.elements.layout.Flex;
+import me.chubbyduck.canvas.elements.layout.Stack;
 import me.chubbyduck.canvas.kitchensink.Kitchensink;
+import me.chubbyduck.canvas.kitchensink.node.OreHeader;
 import me.chubbyduck.canvas.layout.Align;
 import me.chubbyduck.canvas.layout.Insets;
 import me.chubbyduck.canvas.node.Node;
 import me.chubbyduck.canvas.node.NodeLike;
 import me.chubbyduck.canvas.state.Scope;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Common page frame: a back arrow to the index, the page title, a one-line note, then content.
+ * Common page frame with optional OreUI header/footer bars, kept in the example rather than forced by the UI library.
  */
 @NullMarked
 public final class PageChrome {
@@ -23,27 +26,48 @@ public final class PageChrome {
     }
 
     public static Node page(final Scope scope, final String title, final String note, final NodeLike... content) {
-        final Panel.Builder column = Panel.builder()
-            .padding(Insets.of(4, 5, 5, 5))
+        final Flex.Builder body = Column.builder()
             .gap(6)
-            .add(Row.builder()
-                .gap(6)
-                .align(Align.CENTER)
-                .add(ArrowButton.left(() -> Kitchensink.index().open(scope.viewer())))
-                .add(Column.builder()
-                    .gap(1)
-                    .add(Text.title(title))
-                    .add(Text.muted(note).maxWidth(Kitchensink.WIDTH - 40))
-                    .build())
-                .build());
-        column.add(content);
-        return column.build().width(Kitchensink.WIDTH);
+            .align(Align.STRETCH)
+            .add(Text.muted(note).maxWidth(Kitchensink.WIDTH - 20));
+        body.add(content);
+        final OreHeader header = OreHeader.of(
+            Component.text(title),
+            () -> Kitchensink.index().open(scope.viewer()),
+            () -> scope.session().close()
+        );
+        return window(Kitchensink.WIDTH, header, body.build(), null);
+    }
+
+    /**
+     * Frames content with an optional header and optional footer inside an OreUI window panel.
+     */
+    public static Node window(
+        final int width,
+        final @Nullable NodeLike header,
+        final NodeLike body,
+        final @Nullable NodeLike footer
+    ) {
+        final Flex.Builder frame = Column.builder().gap(0).align(Align.STRETCH);
+        if (header != null) {
+            frame.add(header);
+        }
+        frame.add(Column.builder().padding(Insets.of(5, 6, 6, 6)).align(Align.STRETCH).add(body).build());
+        if (footer != null) {
+            frame.add(footer);
+        }
+        return Stack.builder()
+            .align(Align.STRETCH, Align.STRETCH)
+            .add(Panel.builder().build())
+            .add(frame.build())
+            .build()
+            .width(width);
     }
 
     /**
      * A full-size panel surface behind a page's content, so text never sits directly on the dialog's dark background.
      */
     public static Node surface(final int width, final NodeLike content) {
-        return Panel.builder().padding(4).add(content).build().width(width);
+        return window(width, null, content, null);
     }
 }

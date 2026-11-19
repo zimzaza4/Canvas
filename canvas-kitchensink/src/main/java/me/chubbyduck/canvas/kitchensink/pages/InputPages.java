@@ -27,25 +27,25 @@ public final class InputPages {
 
         @Override
         public Node getNode(final Scope scope) {
-            final State<String> text = scope.useState("hello");
+            final State<String> text = scope.useState("你好世界");
             final State<Boolean> check = scope.useState(false);
             final State<Integer> number = scope.useState(5);
             final State<String> option = scope.useState("b");
             final Map<String, String> options = new LinkedHashMap<>();
-            options.put("a", "Option A");
-            options.put("b", "Option B");
-            options.put("c", "Option C");
-            return PageChrome.page(scope, "Input sync", "Edit the native inputs below, then click Apply: values land in state.",
+            options.put("a", "选项甲");
+            options.put("b", "选项乙");
+            options.put("c", "选项丙");
+            return PageChrome.page(scope, "输入同步", "修改下方原生输入框并点击“应用”，输入值会同步到状态。",
                 Panel.builder()
-                    .title("State")
-                    .add(Text.of("text = " + text.get()))
-                    .add(Text.of("checkbox = " + check.get() + ", slider = " + number.get() + ", option = " + option.get()))
+                    .title("当前状态")
+                    .add(Text.of("文本 = " + text.get()))
+                    .add(Text.of("勾选 = " + check.get() + "，滑条 = " + number.get() + "，选项 = " + option.get()))
                     .build(),
-                NativeInput.text("Text", text),
-                NativeInput.checkbox("Checkbox", check),
-                NativeInput.slider("Slider", 0, 10, 1, number),
-                NativeInput.options("Option", options, option),
-                ActionBar.builder().button("Apply", () -> {
+                NativeInput.text("文本输入", text),
+                NativeInput.checkbox("复选框", check),
+                NativeInput.slider("数值滑块", 0, 10, 1, number),
+                NativeInput.options("单选项", options, option),
+                ActionBar.builder().button("应用", () -> {
                 }).build()
             );
         }
@@ -56,14 +56,14 @@ public final class InputPages {
         @Override
         public Node getNode(final Scope scope) {
             final State<Boolean> enabled = scope.useState(true);
-            return PageChrome.page(scope, "Mixed inputs", "A glyph toggle and a native checkbox bound to the same state.",
+            return PageChrome.page(scope, "混合输入", "图元开关与原生复选框绑定同一个状态。",
                 Panel.builder()
-                    .title("Enabled: " + enabled.get())
-                    .add(SettingRow.builder().label("Glyph toggle").description("Updates immediately.").control(Toggle.of(enabled)).build())
-                    .add(Text.muted("The native checkbox below only syncs on Apply. Clicking the glyph toggle first re-renders with the last known value."))
+                    .title("已启用：" + (enabled.get() ? "是" : "否"))
+                    .add(SettingRow.builder().label("图元开关").description("点击立即生效并重绘。").control(Toggle.of(enabled)).build())
+                    .add(Text.muted("下方原生复选框仅在点击“应用”时提交，先点图元开关会按上次同步值重绘。"))
                     .build(),
-                NativeInput.checkbox("Native checkbox", enabled),
-                ActionBar.builder().button("Apply", () -> {
+                NativeInput.checkbox("原生复选框", enabled),
+                ActionBar.builder().button("应用", () -> {
                 }).build()
             );
         }

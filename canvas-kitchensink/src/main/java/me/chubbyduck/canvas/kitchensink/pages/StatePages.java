@@ -32,14 +32,14 @@ public final class StatePages {
         @Override
         public Node getNode(final Scope scope) {
             final State<Integer> count = scope.useState(0);
-            return PageChrome.page(scope, "Counter", "set and update re-render the canvas.",
+            return PageChrome.page(scope, "计数器", "调用 set 与 update 会触发界面重绘。",
                 Panel.builder()
-                    .title("Count: " + count.get())
+                    .title("当前计数：" + count.get())
                     .add(Row.builder()
                         .gap(4)
                         .add(Button.of("-1", () -> count.update(current -> current - 1)))
                         .add(Button.of("+1", () -> count.update(current -> current + 1)))
-                        .add(Button.of("Reset", () -> count.set(0)))
+                        .add(Button.of("归零", () -> count.set(0)))
                         .build())
                     .build()
             );
@@ -57,15 +57,15 @@ public final class StatePages {
             // A mutable holder in state: mutating it doesn't trigger a render, so it counts renders.
             final State<AtomicInteger> renders = scope.useState(AtomicInteger::new);
             final int renderCount = renders.get().incrementAndGet();
-            return PageChrome.page(scope, "Batching", "Ten set() calls in one click cause one render.",
+            return PageChrome.page(scope, "批量更新", "单次点击内调用十次更新，只会触发一次重绘。",
                 Panel.builder()
-                    .title("Value " + value.get() + ", renders " + renderCount)
-                    .add(Button.of("Set 10 times", () -> {
+                    .title("数值 " + value.get() + "，渲染次数 " + renderCount)
+                    .add(Button.of("连续加十次", () -> {
                         for (int i = 0; i < 10; i++) {
                             value.update(current -> current + 1);
                         }
                     }))
-                    .add(Text.muted("Renders should increase by 1 per click, value by 10."))
+                    .add(Text.muted("每次点击后渲染次数应只加 1，数值加 10。"))
                     .build()
             );
         }
@@ -76,8 +76,8 @@ public final class StatePages {
         @Override
         public Node getNode(final Scope scope) {
             final State<Integer> shared = scope.useState(0);
-            return PageChrome.page(scope, "Shared prop", "A parent's state passed to two child elements; both update.",
-                Row.builder().gap(6).add(new Child("Left", shared)).add(new Child("Right", shared)).build()
+            return PageChrome.page(scope, "共享状态", "父节点状态传给两个子组件，任一修改双方同步更新。",
+                Row.builder().gap(6).add(new Child("左侧组件", shared)).add(new Child("右侧组件", shared)).build()
             );
         }
 
@@ -97,8 +97,8 @@ public final class StatePages {
             @Override
             public Node getNode(final Scope scope) {
                 return Panel.builder()
-                    .title(this.name + ": " + this.shared.get())
-                    .add(Button.of("+1 from " + this.name, () -> this.shared.update(current -> current + 1)))
+                    .title(this.name + "：" + this.shared.get())
+                    .add(Button.of(this.name + " +1", () -> this.shared.update(current -> current + 1)))
                     .build();
             }
         }
@@ -111,13 +111,13 @@ public final class StatePages {
 
         @Override
         public Node getNode(final Scope scope) {
-            final State<List<String>> order = scope.useState(List.of("Apple", "Banana", "Cherry"));
+            final State<List<String>> order = scope.useState(List.of("苹果", "香蕉", "樱桃"));
             final Flex.Builder rows = Column.builder().gap(3).align(Align.STRETCH);
             for (final String item : order.get()) {
                 rows.add(new Item(item));
             }
-            return PageChrome.page(scope, "Keyed list", "Click rows to count, then shuffle: counts follow their row's key.",
-                Button.of("Shuffle", () -> {
+            return PageChrome.page(scope, "带键列表", "先点击几行累加次数再轮换顺序，计数会随键绑定保留在原条目上。",
+                Button.of("轮换顺序", () -> {
                     final List<String> shuffled = new ArrayList<>(order.get());
                     Collections.rotate(shuffled, 1);
                     order.set(List.copyOf(shuffled));

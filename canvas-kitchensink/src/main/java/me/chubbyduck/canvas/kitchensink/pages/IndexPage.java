@@ -11,11 +11,13 @@ import me.chubbyduck.canvas.elements.layout.Column;
 import me.chubbyduck.canvas.elements.layout.Flex;
 import me.chubbyduck.canvas.elements.layout.Row;
 import me.chubbyduck.canvas.kitchensink.Kitchensink;
+import me.chubbyduck.canvas.kitchensink.node.OreHeader;
 import me.chubbyduck.canvas.layout.Align;
 import me.chubbyduck.canvas.node.Node;
 import me.chubbyduck.canvas.node.NodeLike;
 import me.chubbyduck.canvas.state.Scope;
 import me.chubbyduck.canvas.state.State;
+import net.kyori.adventure.text.Component;
 import org.jspecify.annotations.NullMarked;
 
 /**
@@ -45,7 +47,12 @@ public class IndexPage implements NodeLike {
                 .build());
         }
 
-        return PageChrome.surface(Kitchensink.WIDTH, Row.builder()
+        final OreHeader header = OreHeader.of(
+            Component.text("Canvas 综合示例库"),
+            null,
+            () -> scope.session().close()
+        );
+        return PageChrome.window(Kitchensink.WIDTH, header, Row.builder()
             .gap(6)
             .add(Tabs.<String>builder()
                 .tabs(List.copyOf(groups))
@@ -57,11 +64,10 @@ public class IndexPage implements NodeLike {
                 .grow(1)
                 .gap(6)
                 .align(Align.STRETCH)
-                .add(Text.title("Canvas Kitchensink"))
-                .add(Text.muted("Every element and feature, one page each. Click a page; the arrow on each page comes back here.")
-                    .maxWidth(230))
+                .add(Text.muted("每个组件与特性单独一页，点击任意按钮预览。")
+                    .maxWidth(220))
                 .add(Panel.builder().title(group.get() + " (" + visible.size() + ")").add(buttons.build()).build())
                 .build())
-            .build());
+            .build(), null);
     }
 }

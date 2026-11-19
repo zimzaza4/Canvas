@@ -47,15 +47,15 @@ public class ReferenceSettingsPage implements NodeLike {
     public static final int HEIGHT = 378;
 
     private static final List<String> TABS = List.of(
-        "General", "Interface", "Notifications", "Resource Pack", "Extensions", "Language");
-    private static final List<String> DIFFICULTIES = List.of("Peaceful", "Easy", "Normal", "Hard");
+        "常规", "界面", "通知", "资源包", "扩展", "语言");
+    private static final List<String> DIFFICULTIES = List.of("和平", "简单", "普通", "困难");
     private static final int XP_GOAL = 5000;
 
     @Override
     public Node getNode(final Scope scope) {
-        final State<String> tab = scope.useState("Interface");
+        final State<String> tab = scope.useState("界面");
         final State<Flags.Language> language = scope.useState(Flags.Language.PL);
-        final State<String> units = scope.useState("Metric");
+        final State<String> units = scope.useState("公制");
         final State<Integer> difficulty = scope.useState(2);
         final State<Integer> renderDistance = scope.useState(12);
         final State<Boolean> autoJump = scope.useState(false);
@@ -66,7 +66,7 @@ public class ReferenceSettingsPage implements NodeLike {
 
         final Runnable reset = () -> {
             language.set(Flags.Language.PL);
-            units.set("Metric");
+            units.set("公制");
             difficulty.set(2);
             renderDistance.set(12);
             autoJump.set(false);
@@ -76,9 +76,9 @@ public class ReferenceSettingsPage implements NodeLike {
             stamina.set(5);
         };
 
-        final NodeLike content = tab.get().equals("Interface")
+        final NodeLike content = tab.get().equals("界面")
             ? this.interfaceTab(language, units, difficulty, renderDistance, autoJump, subtitles, experience, claimed, stamina)
-            : Panel.builder().title(tab.get()).add(Text.muted("Nothing to configure here yet.")).build().grow(1);
+            : Panel.builder().title(tab.get()).add(Text.muted("此分类暂无可配置项。")).build().grow(1);
 
         // The right column follows the sidebar's grid: a 20px title row level with the search
         // button, then the cards starting level with the first tab, ending level with Reset.
@@ -96,12 +96,12 @@ public class ReferenceSettingsPage implements NodeLike {
                     .gap(2)
                     .align(Align.CENTER)
                     .add(ArrowButton.left(() -> Kitchensink.index().open(scope.viewer())))
-                    .add(Button.builder().label("Search...").build().grow(1))
+                    .add(Button.builder().label("搜索...").build().grow(1))
                     .build())
                 .add(Spacer.of(0, 4))
                 .add(Tabs.<String>builder().tabs(TABS).value(tab).build())
                 .add(Spacer.flexible())
-                .add(Button.builder().label("Reset").tooltip("Restore every setting").onClick(reset).build())
+                .add(Button.builder().label("重置").tooltip("恢复所有默认设置").onClick(reset).build())
                 .build())
             .add(Column.builder()
                 .grow(1)
@@ -126,9 +126,9 @@ public class ReferenceSettingsPage implements NodeLike {
         final State<Integer> stamina
     ) {
         final Panel region = Panel.builder()
-            .title("Language & Region")
+            .title("语言与地区")
             .add(SettingRow.builder()
-                .label("Language")
+                .label("语言")
                 .control(Dropdown.<Flags.Language>builder()
                     .options(Flags.Language.values())
                     .label(Flags.Language::display)
@@ -138,29 +138,29 @@ public class ReferenceSettingsPage implements NodeLike {
                     .build())
                 .build())
             .add(SettingRow.builder()
-                .label("Units")
-                .control(Segmented.<String>builder().options("Metric", "Imperial").value(units).build())
+                .label("单位制")
+                .control(Segmented.<String>builder().options("公制", "英制").value(units).build())
                 .build())
             .add(SettingRow.builder()
-                .label("Subtitles")
+                .label("显示字幕")
                 .control(Toggle.of(subtitles))
                 .build())
             .build();
 
         final int level = 12 + experience.get() / XP_GOAL;
         final Panel profile = Panel.builder()
-            .title("Profile")
+            .title("个人资料")
             .add(Row.builder()
                 .gap(6)
                 .align(Align.CENTER)
-                .add(Text.of(Component.text("Lv. " + level, NamedTextColor.DARK_GREEN, TextDecoration.BOLD)))
+                .add(Text.of(Component.text("等级 " + level, NamedTextColor.GREEN, TextDecoration.BOLD)))
                 .add(Text.of(Component.text(String.format("%,d", experience.get() % XP_GOAL))
-                    .append(Component.text(String.format(" / %,d XP", XP_GOAL), NamedTextColor.DARK_GRAY))))
+                    .append(Component.text(String.format(" / %,d 经验", XP_GOAL), NamedTextColor.GRAY))))
                 .build())
             .add(Row.builder()
                 .gap(6)
                 .align(Align.CENTER)
-                .add(Text.muted("Stamina"))
+                .add(Text.muted("体力值"))
                 .add(new Gauge(stamina.get()))
                 .add(Stepper.builder().value(stamina).range(0, Gauge.LEVELS).valueWidth(14).build())
                 .build())
@@ -168,10 +168,10 @@ public class ReferenceSettingsPage implements NodeLike {
             .add(Row.builder()
                 .gap(4)
                 .add(Button.builder()
-                    .label(claimed.get() ? "Claimed" : "Claim reward")
+                    .label(claimed.get() ? "已领取" : "领取奖励")
                     .selected(!claimed.get())
                     .disabled(claimed.get())
-                    .tooltip("+1,000 XP once")
+                    .tooltip("一次性 +1,000 经验")
                     .onClick(() -> {
                         claimed.set(true);
                         experience.update(current -> current + 1000);
@@ -179,17 +179,17 @@ public class ReferenceSettingsPage implements NodeLike {
                     .build()
                     .grow(1))
                 .add(Button.builder()
-                    .label("+250 XP")
+                    .label("+250 经验")
                     .onClick(() -> experience.update(current -> current + 250))
                     .build())
                 .build())
             .build();
 
         final Panel gameplay = Panel.builder()
-            .title("Gameplay")
+            .title("游戏性")
             .add(SettingRow.builder()
-                .label("Difficulty")
-                .description("Changes mob damage and hunger.")
+                .label("游戏难度")
+                .description("影响怪物伤害与饥饿消耗速度。")
                 .control(Stepper.builder()
                     .value(difficulty)
                     .range(0, DIFFICULTIES.size() - 1)
@@ -198,19 +198,19 @@ public class ReferenceSettingsPage implements NodeLike {
                     .build())
                 .build())
             .add(SettingRow.builder()
-                .label("Render distance")
-                .description("How far away chunks are drawn.")
+                .label("渲染距离")
+                .description("控制客户端最远渲染多少区块。")
                 .control(Slider.builder()
                     .value(renderDistance)
                     .range(2, 32)
                     .step(2)
-                    .format(chunks -> chunks + " chunk" + (chunks != 1 ? "s" : ""))
+                    .format(chunks -> chunks + " 区块")
                     .trackWidth(72)
                     .build())
                 .build())
             .add(SettingRow.builder()
-                .label("Auto-jump")
-                .description("Step up blocks without pressing jump.")
+                .label("自动跳跃")
+                .description("靠近一格高方块时自动跳上，无需按跳跃键。")
                 .control(Toggle.of(autoJump))
                 .build())
             .build();

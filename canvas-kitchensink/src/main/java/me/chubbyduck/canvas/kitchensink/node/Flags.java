@@ -102,13 +102,13 @@ public class Flags extends Node {
      * The languages in the kitchensink's language dropdown.
      */
     public enum Language {
-        AUTO("Automatyczny"),
-        EN_US("English (US)"),
-        EN_CA("English (CA)"),
-        EN_UK("English (UK)"),
-        EN_AU("English (AU)"),
-        EN_NZ("English (NZ)"),
-        PL("Polski (PL)");
+        AUTO("自动匹配"),
+        EN_US("英语（美国）"),
+        EN_CA("英语（加拿大）"),
+        EN_UK("英语（英国）"),
+        EN_AU("英语（澳大利亚）"),
+        EN_NZ("英语（新西兰）"),
+        PL("波兰语（波兰）");
 
         private final String display;
 

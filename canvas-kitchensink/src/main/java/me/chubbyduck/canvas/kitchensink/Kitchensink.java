@@ -40,40 +40,40 @@ public final class Kitchensink {
     private static final Map<UUID, Canvas> LAST_CLOSED = new ConcurrentHashMap<>();
     private static final Map<UUID, CloseReason> LAST_REASON = new ConcurrentHashMap<>();
     private static final List<Page> PAGES = List.of(
-        new Page("text", "Text", "elements", ElementPages.TextPage::new),
-        new Page("objects", "Objects", "elements", ElementPages.ObjectsPage::new),
-        new Page("icon", "Icon", "elements", ElementPages.IconPage::new),
-        new Page("panel", "Panel", "elements", ElementPages.PanelPage::new),
-        new Page("button", "Button", "elements", ElementPages.ButtonPage::new),
-        new Page("segmented", "Segmented", "elements", ElementPages.SegmentedPage::new),
-        new Page("tabs", "Tabs", "elements", ElementPages.TabsPage::new),
-        new Page("stepper", "Stepper", "elements", ElementPages.StepperPage::new),
-        new Page("slider", "Slider", "elements", ElementPages.SliderPage::new),
-        new Page("toggle", "Toggle", "elements", ElementPages.TogglePage::new),
-        new Page("textfield", "Text field", "elements", ElementPages.TextFieldPage::new),
-        new Page("dropdown", "Dropdown", "elements", ElementPages.DropdownPage::new),
-        new Page("settingrow", "Setting row", "elements", ElementPages.SettingRowPage::new),
-        new Page("pager", "Pager", "elements", ElementPages.PagerPage::new),
-        new Page("actionbar", "Action bar", "elements", ElementPages.ActionBarPage::new),
-        new Page("gauge", "Custom node", "elements", GaugePage::new),
-        new Page("absolute", "Absolute", "layout", LayoutPages.AbsolutePage::new),
-        new Page("flex", "Flex", "layout", LayoutPages.FlexPage::new),
-        new Page("stack", "Stack", "layout", LayoutPages.StackPage::new),
-        new Page("nested", "Nested", "layout", LayoutPages.NestedPage::new),
-        new Page("offset", "Offset", "layout", LayoutPages.OffsetPage::new),
-        new Page("absvsflex", "Abs vs Flex", "layout", LayoutPages.AbsoluteVsFlexPage::new),
-        new Page("counter", "Counter", "state", StatePages.CounterPage::new),
-        new Page("batching", "Batching", "state", StatePages.BatchingPage::new),
-        new Page("sharedprop", "Shared prop", "state", StatePages.SharedPropPage::new),
-        new Page("keyedlist", "Keyed list", "state", StatePages.KeyedListPage::new),
-        new Page("reopen", "Reopen", "lifecycle", LifecyclePages.ReopenPage::new),
-        new Page("navigation", "Navigation", "lifecycle", () -> new LifecyclePages.NavigationPage(1, null)),
-        new Page("close", "Close", "lifecycle", LifecyclePages.ClosePage::new),
-        new Page("inputsync", "Input sync", "inputs", InputPages.InputSyncPage::new),
-        new Page("mixedinputs", "Mixed inputs", "inputs", InputPages.MixedInputsPage::new),
-        new Page("manyglyphs", "Many glyphs", "stress", StressPages.ManyGlyphsPage::new),
-        new Page("manyhits", "Many hits", "stress", StressPages.ManyHitRegionsPage::new),
-        new Page("reference", "Reference", "reference", ReferenceSettingsPage::new)
+        new Page("text", "文本样式", "基础组件", ElementPages.TextPage::new),
+        new Page("objects", "对象组件", "基础组件", ElementPages.ObjectsPage::new),
+        new Page("icon", "图标", "基础组件", ElementPages.IconPage::new),
+        new Page("panel", "面板", "基础组件", ElementPages.PanelPage::new),
+        new Page("button", "按钮", "基础组件", ElementPages.ButtonPage::new),
+        new Page("segmented", "分段选择", "基础组件", ElementPages.SegmentedPage::new),
+        new Page("tabs", "选项卡", "基础组件", ElementPages.TabsPage::new),
+        new Page("stepper", "步进器", "基础组件", ElementPages.StepperPage::new),
+        new Page("slider", "滑块", "基础组件", ElementPages.SliderPage::new),
+        new Page("toggle", "开关", "基础组件", ElementPages.TogglePage::new),
+        new Page("textfield", "输入框", "基础组件", ElementPages.TextFieldPage::new),
+        new Page("dropdown", "下拉框", "基础组件", ElementPages.DropdownPage::new),
+        new Page("settingrow", "设置行", "基础组件", ElementPages.SettingRowPage::new),
+        new Page("pager", "分页器", "基础组件", ElementPages.PagerPage::new),
+        new Page("actionbar", "底部按钮", "基础组件", ElementPages.ActionBarPage::new),
+        new Page("gauge", "自定义节点", "基础组件", GaugePage::new),
+        new Page("absolute", "绝对定位", "布局容器", LayoutPages.AbsolutePage::new),
+        new Page("flex", "弹性布局", "布局容器", LayoutPages.FlexPage::new),
+        new Page("stack", "堆叠布局", "布局容器", LayoutPages.StackPage::new),
+        new Page("nested", "嵌套布局", "布局容器", LayoutPages.NestedPage::new),
+        new Page("offset", "偏移量", "布局容器", LayoutPages.OffsetPage::new),
+        new Page("absvsflex", "绝对对比弹性", "布局容器", LayoutPages.AbsoluteVsFlexPage::new),
+        new Page("counter", "计数器", "状态管理", StatePages.CounterPage::new),
+        new Page("batching", "批量更新", "状态管理", StatePages.BatchingPage::new),
+        new Page("sharedprop", "共享状态", "状态管理", StatePages.SharedPropPage::new),
+        new Page("keyedlist", "带键列表", "状态管理", StatePages.KeyedListPage::new),
+        new Page("reopen", "重开恢复", "生命周期", LifecyclePages.ReopenPage::new),
+        new Page("navigation", "多级导航", "生命周期", () -> new LifecyclePages.NavigationPage(1, null)),
+        new Page("close", "关闭原因", "生命周期", LifecyclePages.ClosePage::new),
+        new Page("inputsync", "输入同步", "原生输入", InputPages.InputSyncPage::new),
+        new Page("mixedinputs", "混合输入", "原生输入", InputPages.MixedInputsPage::new),
+        new Page("manyglyphs", "海量图元", "压力测试", StressPages.ManyGlyphsPage::new),
+        new Page("manyhits", "海量热区", "压力测试", StressPages.ManyHitRegionsPage::new),
+        new Page("reference", "设置界面", "综合示例", ReferenceSettingsPage::new)
     );
     private static volatile KitchensinkHooks hooks = KitchensinkHooks.NONE;
 
@@ -100,7 +100,7 @@ public final class Kitchensink {
      * The index canvas.
      */
     public static Canvas index() {
-        return CANVASES.computeIfAbsent("index", id -> decorate(new Canvas(new IndexPage()), "Kitchensink"));
+        return CANVASES.computeIfAbsent("index", id -> decorate(new Canvas(new IndexPage()), "首页"));
     }
 
     /**
@@ -115,7 +115,7 @@ public final class Kitchensink {
      */
     public static Canvas decorate(final Canvas canvas, final String title) {
         return canvas
-            .title(Component.text("Canvas Kitchensink: " + title))
+            .title(Component.text("Canvas 示例库：" + title))
             .onClose((viewer, reason) -> {
                 final UUID id = viewer.get(Identity.UUID).orElse(null);
                 if (id != null) {

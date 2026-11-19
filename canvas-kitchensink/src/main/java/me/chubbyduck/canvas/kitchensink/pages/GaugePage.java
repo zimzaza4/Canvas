@@ -21,16 +21,16 @@ public class GaugePage implements NodeLike {
     @Override
     public Node getNode(final Scope scope) {
         final State<Integer> level = scope.useState(5);
-        return PageChrome.page(scope, "Custom node", "Gauge extends Node, overrides register(...) and is listed at bootstrap.",
+        return PageChrome.page(scope, "自定义节点", "刻度条继承自 Node，通过覆写 register(...) 在启动时注册自身贴图。",
             Panel.builder()
-                .title("Gauge")
+                .title("刻度条")
                 .add(Row.builder()
                     .gap(8)
                     .align(Align.CENTER)
                     .add(new Gauge(level.get()))
                     .add(Stepper.builder().value(level).range(0, Gauge.LEVELS).build())
                     .build())
-                .add(Text.muted("Its 9 sprites are painted from the theme at startup."))
+                .add(Text.muted("启动时根据当前主题绘制 9 张精灵贴图。"))
                 .build()
         );
     }

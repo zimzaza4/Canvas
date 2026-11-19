@@ -27,7 +27,7 @@ public final class StressPages {
             for (int i = 0; i < 60; i++) {
                 grid.add(Button.builder().label(Integer.toString(i)).selected(i % 7 == 0).minWidth(24).build());
             }
-            return PageChrome.page(scope, "Many glyphs", "60 buttons; /ks selftest reports the payload size.", grid.build());
+            return PageChrome.page(scope, "海量图元", "共 60 个按钮；执行 /ks selftest 可测算包体大小。", grid.build());
         }
     }
 
@@ -44,7 +44,7 @@ public final class StressPages {
                     cells.add(new Cell(id, last), Absolute.at(x, y).size(15, 9));
                 }
             }
-            return PageChrome.page(scope, "Many hits", "200 click regions, one per 16x9 cell. Last clicked: " + last.get(),
+            return PageChrome.page(scope, "海量热区", "200 个独立点击热区（每格 16×9 像素）。上次点击：" + last.get(),
                 cells.build());
         }
 
