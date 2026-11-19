@@ -5,8 +5,8 @@ import me.chubbyduck.canvas.kitchensink.command.KitchensinkCommand;
 import me.chubbyduck.canvas.kitchensink.hooks.ChatPrompts;
 import me.chubbyduck.canvas.kitchensink.node.Flags;
 import me.chubbyduck.canvas.kitchensink.node.Gauge;
-import me.chubbyduck.canvas.kitchensink.node.OreFooter;
-import me.chubbyduck.canvas.kitchensink.node.OreHeader;
+import me.chubbyduck.canvas.kitchensink.node.GunsmithHudIcons;
+import me.chubbyduck.canvas.kitchensink.node.GunsmithIcons;
 import me.chubbyduck.canvas.paper.CanvasRuntime;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
@@ -23,7 +23,12 @@ public class KitchensinkPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
-        CanvasRuntime.get().register(Gauge.class, Flags.class, OreHeader.class, OreFooter.class);
+        CanvasRuntime.get().register(
+            Gauge.class,
+            Flags.class,
+            GunsmithIcons.class,
+            GunsmithHudIcons.class
+        );
 
         final ChatPrompts prompts = new ChatPrompts(this);
         Kitchensink.hooks(prompts);

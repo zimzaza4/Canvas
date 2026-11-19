@@ -39,7 +39,6 @@ class SessionImpl implements Session {
     private boolean rendering;
     private final Runnable listener = this::markDirty;
     private int nonce;
-    private int shownWidth;
     private int shownHeight;
     private @Nullable RenderedDialog comparable;
     private @Nullable CompiledDialog current;
@@ -141,17 +140,17 @@ class SessionImpl implements Session {
         if (glyphs) {
             final Theme theme = this.manager.themes.apply(this.canvas.theme());
             themeId = theme.id();
-            // Never shrink while open: a smaller body would make the client re-center the dialog.
+            // Keep height monotonic so tab changes don't shift vertically, while letting width shrink to track
+            // dynamic content so narrowed layouts re-center instead of staying pinned at the viewport edge.
             frame = this.manager.renderer.paint(
                 root,
                 this.canvas.width(),
                 this.canvas.height(),
-                this.shownWidth,
+                0,
                 this.shownHeight,
                 theme,
                 this.manager.debug(this.uuid)
             );
-            this.shownWidth = Math.max(this.shownWidth, frame.width());
             this.shownHeight = Math.max(this.shownHeight, frame.height());
             for (final String warning : frame.warnings()) {
                 if (this.loggedWarnings.add(warning)) {

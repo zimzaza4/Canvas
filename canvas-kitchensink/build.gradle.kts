@@ -21,6 +21,14 @@ dependencies {
     // The Canvas plugin provides this at runtime (plugin.yml lists it under depend).
     "compileOnly"(project(":canvas-paper"))
     "compileOnly"("io.papermc.paper:paper-api:${property("paperVersion")}")
+    testImplementation(project(":canvas-paper"))
+    testImplementation("io.papermc.paper:paper-api:${property("paperVersion")}")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 tasks.processResources {

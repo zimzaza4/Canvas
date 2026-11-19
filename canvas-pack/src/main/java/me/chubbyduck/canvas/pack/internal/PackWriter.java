@@ -59,7 +59,8 @@ public final class PackWriter {
         // Obfuscation chooses random glyphs from the whole font by advance. Keep cursor moves
         // and unshifted fallback glyphs out of this pool; the compiler emits those in other fonts.
         final Map<String, Number> textSpaces = Map.of(" ", 4);
-        for (int dy = 0; dy <= GlyphAtlas.MAX_DY; dy++) {
+        // Only emit 9px row buckets (0, 9, 18); 1..8px sub-row offsets are decoded by the text shader from RGB low bits.
+        for (int dy = 0; dy <= GlyphAtlas.MAX_DY; dy += GlyphAtlas.ROW) {
             final StringBuilder sprites = new StringBuilder("{\"providers\":[").append(space(spaces));
             for (final GlyphTable.Sheet sheet : sheets) {
                 sprites.append(',').append(bitmap(PackAtlas.NAMESPACE + ":" + sheet.path(), GlyphAtlas.ROW, BASELINE - dy, sheet.chars()));

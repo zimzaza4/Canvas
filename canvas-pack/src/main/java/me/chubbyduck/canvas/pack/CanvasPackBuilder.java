@@ -59,21 +59,33 @@ public class CanvasPackBuilder {
      * Splits a sprite into row bands for each of the 9 possible vertical phases.
      */
     static PackAtlas.SpriteData spriteData(final BufferedImage image, final GlyphTable glyphs) {
+        return spriteData(image, glyphs, 1);
+    }
+
+    static PackAtlas.SpriteData spriteData(final BufferedImage image, final GlyphTable glyphs, final int oversample) {
         final int row = GlyphAtlas.ROW;
+        final int rowPixels = row * oversample;
         final int height = image.getHeight();
         final GlyphAtlas.@Nullable Glyph[][] bands = new GlyphAtlas.@Nullable Glyph[row][];
         for (int phase = 0; phase < row; phase++) {
-            final int count = Math.ceilDiv(height + phase, row);
+            final int phasePixels = phase * oversample;
+            final int count = Math.ceilDiv(height + phasePixels, rowPixels);
             bands[phase] = new GlyphAtlas.@Nullable Glyph[count];
             for (int band = 0; band < count; band++) {
-                final int top = band == 0 ? 0 : band * row - phase;
-                final int bottom = Math.min(height, (band + 1) * row - phase);
+                final int top = band == 0 ? 0 : band * rowPixels - phasePixels;
+                final int bottom = Math.min(height, (band + 1) * rowPixels - phasePixels);
                 if (bottom > top) {
-                    bands[phase][band] = glyphs.add(ImageTools.crop(image, 0, top, image.getWidth(), bottom - top));
+                    bands[phase][band] = glyphs.add(
+                        ImageTools.crop(image, 0, top, image.getWidth(), bottom - top),
+                        oversample
+                    );
                 }
             }
         }
-        return new PackAtlas.SpriteData(new Size(image.getWidth(), height), bands);
+        return new PackAtlas.SpriteData(
+            new Size(Math.ceilDiv(image.getWidth(), oversample), Math.ceilDiv(height, oversample)),
+            bands
+        );
     }
 
     /**
@@ -158,6 +170,7 @@ public class CanvasPackBuilder {
             throw new IllegalStateException("Register at least one theme");
         }
         final Map<Key, Painter> sprites = new TreeMap<>(Comparator.comparing(Key::asString));
+        final Map<Key, Integer> oversamples = new HashMap<>();
         final Map<Key, NineSlicePainter> skins = new TreeMap<>(Comparator.comparing(Key::asString));
         final Map<Key, Class<?>> owners = new HashMap<>();
         final Set<Class<?>> registered = new HashSet<>();
@@ -168,7 +181,7 @@ public class CanvasPackBuilder {
                 continue;
             }
             final Node instance = NodeInternals.instantiate(type);
-            NodeInternals.register(instance, new PackAssetRegistrar(type, sprites, skins, owners));
+            NodeInternals.register(instance, new PackAssetRegistrar(type, sprites, oversamples, skins, owners));
         }
 
         final GlyphTable glyphs = new GlyphTable();
@@ -184,7 +197,8 @@ public class CanvasPackBuilder {
             final Map<Key, PackAtlas.SpriteData> themeSprites = new HashMap<>();
             for (final Map.Entry<Key, Painter> sprite : sprites.entrySet()) {
                 final BufferedImage image = ImageTools.argb(paint(sprite.getKey(), theme, sprite.getValue()));
-                themeSprites.put(sprite.getKey(), spriteData(image, glyphs));
+                final int oversample = oversamples.getOrDefault(sprite.getKey(), 1);
+                themeSprites.put(sprite.getKey(), spriteData(image, glyphs, oversample));
             }
             atlas.sprites.put(theme.id(), themeSprites);
 

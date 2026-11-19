@@ -19,9 +19,9 @@ import org.jspecify.annotations.Nullable;
 public class Canvas {
 
     /**
-     * Widest canvas in GUI pixels: a 400px screen minus the dialog's 20px scroll area and 9px padding.
+     * Widest canvas in GUI pixels: Minecraft's 1024px dialog body cap minus 9px body padding and wrap margin.
      */
-    public static final int MAX_WIDTH = 400 - (20 + 9);
+    public static final int MAX_WIDTH = 1024 - 9;
 
     private final NodeLike root;
     private Component title = Component.empty();

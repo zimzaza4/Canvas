@@ -1,7 +1,6 @@
 package me.chubbyduck.canvas.kitchensink.pages;
 
 import java.util.List;
-import me.chubbyduck.canvas.Canvas;
 import me.chubbyduck.canvas.elements.control.ArrowButton;
 import me.chubbyduck.canvas.elements.control.Button;
 import me.chubbyduck.canvas.elements.control.Dropdown;
@@ -38,7 +37,7 @@ import org.jspecify.annotations.NullMarked;
 @NullMarked
 public class ReferenceSettingsPage implements NodeLike {
 
-    public static final int WIDTH = Canvas.MAX_WIDTH;
+    public static final int WIDTH = 371;
 
     /**
      * Minimum height: the tallest tab's (Interface) natural height, so every tab opens the same size and the sidebar

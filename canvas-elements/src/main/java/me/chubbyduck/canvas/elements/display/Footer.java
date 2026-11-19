@@ -1,4 +1,4 @@
-package me.chubbyduck.canvas.kitchensink.node;
+package me.chubbyduck.canvas.elements.display;
 
 import java.util.List;
 import me.chubbyduck.canvas.asset.AssetRegistrar;
@@ -17,28 +17,40 @@ import me.chubbyduck.canvas.node.NodeLike;
 import me.chubbyduck.canvas.paint.PaintContext;
 import net.kyori.adventure.key.Key;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Optional OreUI window footer strip: a top rule, elevated footer fill, and padded child slot.
+ * Window footer strip with a top divider rule, elevated fill, padded child slot, and overridable background skin.
  */
 @NullMarked
-public class OreFooter extends Node {
+public class Footer extends Node {
 
     @SuppressWarnings("NullAway.Init")
-    private static NineSlice footerSkin;
+    private static NineSlice defaultSkin;
 
     private final Node content;
+    private final @Nullable NineSlice skin;
 
-    private OreFooter() {
+    private Footer() {
         this.content = Column.builder().build();
+        this.skin = null;
     }
 
-    public OreFooter(final NodeLike content) {
+    private Footer(final Builder builder) {
         this.content = Column.builder()
-            .padding(Insets.of(5, 6, 5, 6))
+            .padding(builder.padding)
             .align(Align.STRETCH)
-            .add(content)
+            .add(builder.content)
             .build();
+        this.skin = builder.skin;
+    }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static Footer of(final NodeLike content) {
+        return builder().content(content).build();
     }
 
     @Override
@@ -48,7 +60,7 @@ public class OreFooter extends Node {
 
     @Override
     protected void register(final AssetRegistrar assets) {
-        footerSkin = assets.registerNineSlice(Key.key("kitchensink", "ore_footer/bar"), theme -> {
+        defaultSkin = assets.registerNineSlice(Key.key("canvas", "footer/skin"), theme -> {
             final var palette = theme.palette();
             final PixelCanvas pixels = PixelCanvas.canvas(5, 5)
                 .fill(palette.header())
@@ -73,6 +85,35 @@ public class OreFooter extends Node {
 
     @Override
     protected void paint(final PaintContext context) {
-        context.nineSlice(footerSkin, context.rect());
+        context.nineSlice(this.skin != null ? this.skin : defaultSkin, context.rect());
+    }
+
+    public static final class Builder {
+
+        private NodeLike content = Column.builder().build();
+        private Insets padding = Insets.of(5, 6, 5, 6);
+        private @Nullable NineSlice skin;
+
+        private Builder() {
+        }
+
+        public Builder content(final NodeLike content) {
+            this.content = content;
+            return this;
+        }
+
+        public Builder padding(final Insets padding) {
+            this.padding = padding;
+            return this;
+        }
+
+        public Builder skin(final @Nullable NineSlice skin) {
+            this.skin = skin;
+            return this;
+        }
+
+        public Footer build() {
+            return new Footer(this);
+        }
     }
 }

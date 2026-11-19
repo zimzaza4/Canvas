@@ -6,7 +6,7 @@ import me.chubbyduck.canvas.elements.layout.Column;
 import me.chubbyduck.canvas.elements.layout.Flex;
 import me.chubbyduck.canvas.elements.layout.Stack;
 import me.chubbyduck.canvas.kitchensink.Kitchensink;
-import me.chubbyduck.canvas.kitchensink.node.OreHeader;
+import me.chubbyduck.canvas.elements.display.Header;
 import me.chubbyduck.canvas.layout.Align;
 import me.chubbyduck.canvas.layout.Insets;
 import me.chubbyduck.canvas.node.Node;
@@ -31,11 +31,11 @@ public final class PageChrome {
             .align(Align.STRETCH)
             .add(Text.muted(note).maxWidth(Kitchensink.WIDTH - 20));
         body.add(content);
-        final OreHeader header = OreHeader.of(
-            Component.text(title),
-            () -> Kitchensink.index().open(scope.viewer()),
-            () -> scope.session().close()
-        );
+        final Header header = Header.builder()
+            .title(title)
+            .onBack(() -> Kitchensink.index().open(scope.viewer()))
+            .onClose(() -> scope.session().close())
+            .build();
         return window(Kitchensink.WIDTH, header, body.build(), null);
     }
 

@@ -3,18 +3,23 @@ package me.chubbyduck.canvas.elements;
 import java.util.List;
 import me.chubbyduck.canvas.elements.control.ArrowButton;
 import me.chubbyduck.canvas.elements.control.Button;
+import me.chubbyduck.canvas.elements.control.Card;
 import me.chubbyduck.canvas.elements.control.DropdownList;
 import me.chubbyduck.canvas.elements.control.DropdownNode;
 import me.chubbyduck.canvas.elements.control.Pager;
 import me.chubbyduck.canvas.elements.control.Segmented;
 import me.chubbyduck.canvas.elements.control.Slider;
 import me.chubbyduck.canvas.elements.control.SliderTrack;
+import me.chubbyduck.canvas.elements.control.SlotTile;
 import me.chubbyduck.canvas.elements.control.Stepper;
 import me.chubbyduck.canvas.elements.control.Tabs;
 import me.chubbyduck.canvas.elements.control.Toggle;
 import me.chubbyduck.canvas.elements.display.Divider;
+import me.chubbyduck.canvas.elements.display.Footer;
+import me.chubbyduck.canvas.elements.display.Header;
 import me.chubbyduck.canvas.elements.display.Icon;
 import me.chubbyduck.canvas.elements.display.Panel;
+import me.chubbyduck.canvas.elements.display.ProgressBar;
 import me.chubbyduck.canvas.elements.display.SettingRow;
 import me.chubbyduck.canvas.elements.display.Spacer;
 import me.chubbyduck.canvas.elements.display.Text;
@@ -45,7 +50,12 @@ public final class Nodes {
             Spacer.class,
             Divider.class,
             Panel.class,
+            Header.class,
+            Footer.class,
+            ProgressBar.class,
             Button.class,
+            SlotTile.class,
+            Card.class,
             ArrowButton.class,
             Segmented.class,
             Tabs.class,

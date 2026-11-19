@@ -11,7 +11,7 @@ import me.chubbyduck.canvas.elements.layout.Column;
 import me.chubbyduck.canvas.elements.layout.Flex;
 import me.chubbyduck.canvas.elements.layout.Row;
 import me.chubbyduck.canvas.kitchensink.Kitchensink;
-import me.chubbyduck.canvas.kitchensink.node.OreHeader;
+import me.chubbyduck.canvas.elements.display.Header;
 import me.chubbyduck.canvas.layout.Align;
 import me.chubbyduck.canvas.node.Node;
 import me.chubbyduck.canvas.node.NodeLike;
@@ -47,11 +47,10 @@ public class IndexPage implements NodeLike {
                 .build());
         }
 
-        final OreHeader header = OreHeader.of(
-            Component.text("Canvas 综合示例库"),
-            null,
-            () -> scope.session().close()
-        );
+        final Header header = Header.builder()
+            .title("Canvas 综合示例库")
+            .onClose(() -> scope.session().close())
+            .build();
         return PageChrome.window(Kitchensink.WIDTH, header, Row.builder()
             .gap(6)
             .add(Tabs.<String>builder()

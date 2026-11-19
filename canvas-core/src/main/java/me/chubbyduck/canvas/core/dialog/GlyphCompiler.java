@@ -277,7 +277,8 @@ public class GlyphCompiler {
             }
             final GlyphAtlas.Glyph glyph = this.atlas.spriteBand(key, themeId, phase, band);
             if (glyph != null) {
-                output.add(Emit.glyph(operation.x(), row, band == 0 ? phase : 0, operation.order(), glyph));
+                final int verticalOffset = band == 0 ? phase : 0;
+                output.add(Emit.glyph(operation.x(), row, verticalOffset, operation.order(), glyph));
             }
         }
     }
@@ -423,15 +424,18 @@ public class GlyphCompiler {
         int cursor = 0;
         for (final Emit emission : emits) {
             final int verticalOffset = emission.drawDy();
+            final int rowBase = (verticalOffset / ROW) * ROW;
+            final int subDy = verticalOffset % ROW;
             final Style style = emission.object != null
                 ? base
                 : emission.isText
                   ? textStyle(emission.nativeFont
                               ? Objects.requireNonNullElse(Objects.requireNonNull(emission.style).font(), TextMetrics.DEFAULT_FONT)
-                              : this.atlas.textFont(Objects.requireNonNull(emission.style).font(), verticalOffset),
+                              : this.atlas.textFont(Objects.requireNonNull(emission.style).font(), rowBase),
                               emission.style,
-                              emission.nativeFont ? verticalOffset : 0)
-                  : plain(this.atlas.spriteFont(verticalOffset), sanitizeColor(emission.tint));
+                              emission.nativeFont ? verticalOffset : subDy)
+                  : plain(this.atlas.spriteFont(rowBase),
+                          subDy > 0 ? TextColor.color(encodeOffsetRgb(emission.tint.value(), subDy)) : sanitizeColor(emission.tint));
             if (emission.x != cursor) {
                 // Cursor moves always use the Canvas space font, including beside custom fonts.
                 output.append(this.atlas.space(emission.x - cursor), base);

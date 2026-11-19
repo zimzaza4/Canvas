@@ -34,8 +34,9 @@ public class PackAtlas implements GlyphAtlas {
 
     public PackAtlas() {
         for (int dy = 0; dy <= MAX_DY; dy++) {
-            this.spriteFonts[dy] = Key.key(NAMESPACE, "r" + dy);
-            this.textFonts[dy] = Key.key(NAMESPACE, "t" + dy);
+            final int bucket = (dy / ROW) * ROW;
+            this.spriteFonts[dy] = Key.key(NAMESPACE, "r" + bucket);
+            this.textFonts[dy] = Key.key(NAMESPACE, "t" + bucket);
         }
     }
 
@@ -164,7 +165,7 @@ public class PackAtlas implements GlyphAtlas {
     }
 
     /**
-     * A sprite's size and its band glyphs for each phase.
+     * A sprite's logical size and its band glyphs for each phase.
      */
     @SuppressWarnings("ArrayRecordComponent") // never compared or hashed
     public record SpriteData(Size size, @Nullable Glyph[][] bands) {

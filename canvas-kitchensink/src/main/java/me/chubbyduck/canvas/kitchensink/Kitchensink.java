@@ -10,6 +10,7 @@ import me.chubbyduck.canvas.Canvas;
 import me.chubbyduck.canvas.kitchensink.hooks.KitchensinkHooks;
 import me.chubbyduck.canvas.kitchensink.pages.ElementPages;
 import me.chubbyduck.canvas.kitchensink.pages.GaugePage;
+import me.chubbyduck.canvas.kitchensink.pages.GunsmithPage;
 import me.chubbyduck.canvas.kitchensink.pages.IndexPage;
 import me.chubbyduck.canvas.kitchensink.pages.InputPages;
 import me.chubbyduck.canvas.kitchensink.pages.LayoutPages;
@@ -17,6 +18,7 @@ import me.chubbyduck.canvas.kitchensink.pages.LifecyclePages;
 import me.chubbyduck.canvas.kitchensink.pages.ReferenceSettingsPage;
 import me.chubbyduck.canvas.kitchensink.pages.StatePages;
 import me.chubbyduck.canvas.kitchensink.pages.StressPages;
+import me.chubbyduck.canvas.kitchensink.pages.GunsmithHudPage;
 import me.chubbyduck.canvas.node.NodeLike;
 import me.chubbyduck.canvas.session.CloseReason;
 import net.kyori.adventure.audience.Audience;
@@ -73,7 +75,9 @@ public final class Kitchensink {
         new Page("mixedinputs", "混合输入", "原生输入", InputPages.MixedInputsPage::new),
         new Page("manyglyphs", "海量图元", "压力测试", StressPages.ManyGlyphsPage::new),
         new Page("manyhits", "海量热区", "压力测试", StressPages.ManyHitRegionsPage::new),
-        new Page("reference", "设置界面", "综合示例", ReferenceSettingsPage::new)
+        new Page("reference", "设置界面", "综合示例", ReferenceSettingsPage::new),
+        new Page("gunsmith", "枪械改装", "综合示例", GunsmithPage::new),
+        new Page("gunsmith_hud", "枪械改装·浮窗", "综合示例", GunsmithHudPage::new)
     );
     private static volatile KitchensinkHooks hooks = KitchensinkHooks.NONE;
 
