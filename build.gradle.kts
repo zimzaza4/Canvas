@@ -20,7 +20,7 @@ val giteaToken = (findProperty("gitea.token") as String?)
 subprojects {
     group = "me.chubbyduck"
     // Release builds pass -PcanvasVersion=<tag without the leading v>.
-    version = (findProperty("canvasVersion") as String?) ?: "0.2.2"
+    version = (findProperty("canvasVersion") as String?) ?: "0.2.3"
 
     repositories {
         mavenCentral()

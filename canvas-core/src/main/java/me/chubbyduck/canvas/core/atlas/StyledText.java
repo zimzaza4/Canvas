@@ -208,8 +208,28 @@ public final class StyledText {
                 lineWidth = 0;
                 start = wordStart;
             }
-            line.addAll(cells.subList(start, i));
-            lineWidth += widthOf(cells, start, i);
+            if (word <= maxWidth) {
+                line.addAll(cells.subList(start, i));
+                lineWidth += widthOf(cells, start, i);
+                continue;
+            }
+            // Break overlong spaceless runs (e.g. CJK descriptions or URLs) by cell so maxWidth holds.
+            for (int k = start; k < i; k++) {
+                final Cell cell = cells.get(k);
+                if (line.isEmpty() && cell.isSpace()) {
+                    continue;
+                }
+                if (!line.isEmpty() && lineWidth + cell.advance > maxWidth) {
+                    lines.add(join(line));
+                    line = new ArrayList<>();
+                    lineWidth = 0;
+                    if (cell.isSpace()) {
+                        continue;
+                    }
+                }
+                line.add(cell);
+                lineWidth += cell.advance;
+            }
         }
         lines.add(join(line));
     }

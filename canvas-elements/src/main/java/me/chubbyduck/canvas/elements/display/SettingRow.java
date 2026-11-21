@@ -39,7 +39,11 @@ public class SettingRow extends Composite {
 
     @Override
     protected Node build() {
-        final Flex.Builder text = Column.builder().gap(1).grow(1).add(Text.of(this.label));
+        final Text labelNode = Text.of(this.label);
+        if (this.descriptionWidth > 0) {
+            labelNode.maxWidth(this.descriptionWidth);
+        }
+        final Flex.Builder text = Column.builder().gap(1).grow(1).add(labelNode);
         if (this.description != null) {
             final Text description = Text.muted(this.description);
             if (this.descriptionWidth > 0) {
