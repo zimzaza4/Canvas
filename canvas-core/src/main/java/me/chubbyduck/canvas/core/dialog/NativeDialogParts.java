@@ -69,6 +69,16 @@ public class NativeDialogParts {
         final int columns,
         final boolean closeOnEscape
     ) {
+        return this.finish(title, body, columns, closeOnEscape, true);
+    }
+
+    public CompiledDialog finish(
+        final Component title,
+        final List<RenderedDialog.Body> body,
+        final int columns,
+        final boolean closeOnEscape,
+        final boolean showExitButton
+    ) {
         final RenderedDialog dialog = new RenderedDialog(
             title,
             List.copyOf(body),
@@ -76,7 +86,7 @@ public class NativeDialogParts {
             List.copyOf(this.buttons),
             Math.max(1, columns),
             closeOnEscape,
-            this.exitButton()
+            showExitButton ? this.exitButton() : null
         );
         return new CompiledDialog(dialog, Map.copyOf(this.handlers), Map.copyOf(this.bindings));
     }

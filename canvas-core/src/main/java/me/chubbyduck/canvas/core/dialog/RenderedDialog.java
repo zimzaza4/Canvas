@@ -22,7 +22,7 @@ public record RenderedDialog(
     List<Button> buttons,
     int columns,
     boolean closeOnEscape,
-    Button exit
+    @Nullable Button exit
 ) {
 
     public static final Key ACTION = Key.key("canvas", "act");

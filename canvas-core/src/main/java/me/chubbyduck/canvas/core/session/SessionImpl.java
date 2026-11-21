@@ -179,9 +179,10 @@ class SessionImpl implements Session {
     private CompiledDialog compile(final ResolvedNode root, final @Nullable PaintedFrame frame, final String themeId, final int renderNonce) {
         if (frame != null) {
             return this.manager.glyphs.compile(
-                frame, this.canvas.title(), this.canvas.closeOnEscape(), themeId, this.id, renderNonce);
+                frame, this.canvas.title(), this.canvas.closeOnEscape(), this.canvas.exitButton(), themeId, this.id, renderNonce);
         }
-        return this.manager.plain.compile(root, this.canvas.title(), this.canvas.closeOnEscape(), this.id, renderNonce);
+        return this.manager.plain.compile(
+            root, this.canvas.title(), this.canvas.closeOnEscape(), true, this.id, renderNonce);
     }
 
     synchronized void click(final int clickNonce, final String action, final InputBinding.@Nullable InputReader inputs) {

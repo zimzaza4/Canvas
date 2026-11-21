@@ -28,6 +28,17 @@ public class PlainCompiler {
         final String session,
         final int nonce
     ) {
+        return this.compile(root, title, closeOnEscape, true, session, nonce);
+    }
+
+    public CompiledDialog compile(
+        final ResolvedNode root,
+        final Component title,
+        final boolean closeOnEscape,
+        final boolean showExitButton,
+        final String session,
+        final int nonce
+    ) {
         final NativeDialogParts parts = new NativeDialogParts(session, nonce);
         final List<RenderedDialog.Body> body = new ArrayList<>();
         final List<DialogAction> footers = new ArrayList<>();
@@ -38,7 +49,7 @@ public class PlainCompiler {
         if (body.isEmpty()) {
             body.add(new RenderedDialog.Body(Component.empty(), BODY_WIDTH));
         }
-        return parts.finish(title, body, 2, closeOnEscape);
+        return parts.finish(title, body, 2, closeOnEscape, showExitButton);
     }
 
     private void visit(

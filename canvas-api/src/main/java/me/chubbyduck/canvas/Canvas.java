@@ -29,6 +29,7 @@ public class Canvas {
     private int height;
     private @Nullable Theme theme;
     private boolean closeOnEscape = true;
+    private boolean exitButton = true;
     private @Nullable CloseHandler onClose;
 
     public Canvas(final NodeLike root) {
@@ -59,6 +60,11 @@ public class Canvas {
 
     public Canvas closeOnEscape(final boolean closeOnEscape) {
         this.closeOnEscape = closeOnEscape;
+        return this;
+    }
+
+    public Canvas exitButton(final boolean exitButton) {
+        this.exitButton = exitButton;
         return this;
     }
 
@@ -105,6 +111,10 @@ public class Canvas {
 
     public boolean closeOnEscape() {
         return this.closeOnEscape;
+    }
+
+    public boolean exitButton() {
+        return this.exitButton;
     }
 
     @Nullable

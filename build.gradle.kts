@@ -5,11 +5,17 @@ plugins {
     id("com.gradleup.shadow") version "9.6.1" apply false
     id("net.ltgt.errorprone") version "4.3.0" apply false
     id("xyz.jpenilla.run-paper") version "3.1.0" apply false
+    id("co.uzzu.dotenv.gradle") version "4.0.0"
 }
 
 // -Pcanvas.strict=true turns every lint warning (javac, Error Prone, javadoc) into a build failure.
 // Without it, they are only reported.
 val strict = (findProperty("canvas.strict") as String?)?.toBoolean() ?: false
+val giteaUrl = (findProperty("gitea.url") as String?)
+    ?: "https://gitea.s4.smgoro.com/api/packages/EmberSurvival/maven"
+val giteaToken = (findProperty("gitea.token") as String?)
+    ?: env.fetch("GITEA_TOKEN", "").takeIf { it.isNotBlank() }
+    ?: System.getenv("GITEA_TOKEN")
 
 subprojects {
     group = "me.chubbyduck"
@@ -26,6 +32,19 @@ subprojects {
         extensions.configure<PublishingExtension> {
             publications.create<MavenPublication>("maven") {
                 from(components["java"])
+            }
+            if (!giteaToken.isNullOrBlank()) {
+                repositories {
+                    maven {
+                        name = "Gitea"
+                        url = uri(giteaUrl)
+                        isAllowInsecureProtocol = giteaUrl.startsWith("http://")
+                        credentials {
+                            username = (findProperty("gitea.user") as String?) ?: "GITEA_TOKEN"
+                            password = giteaToken
+                        }
+                    }
+                }
             }
         }
     }

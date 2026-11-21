@@ -217,6 +217,18 @@ public class GlyphCompiler {
         final String session,
         final int nonce
     ) {
+        return this.compile(frame, title, closeOnEscape, true, themeId, session, nonce);
+    }
+
+    public CompiledDialog compile(
+        final PaintedFrame frame,
+        final Component title,
+        final boolean closeOnEscape,
+        final boolean showExitButton,
+        final String themeId,
+        final String session,
+        final int nonce
+    ) {
         final NativeDialogParts parts = new NativeDialogParts(session, nonce);
         final int width = frame.width();
         final int lineCount = Math.max(1, Math.ceilDiv(frame.height(), ROW));
@@ -262,7 +274,7 @@ public class GlyphCompiler {
         // area is narrower than the requested width. Every line is exactly `width` wide; if the
         // text area were narrower, the client would wrap each line in two.
         final int bodyWidth = Math.min(1024, width + 2 * BODY_PADDING + 1);
-        return parts.finish(title, List.of(new RenderedDialog.Body(body, bodyWidth)), 2, closeOnEscape);
+        return parts.finish(title, List.of(new RenderedDialog.Body(body, bodyWidth)), 2, closeOnEscape, showExitButton);
     }
 
     private void emitSprite(final PaintedFrame.SpriteOp operation, final String themeId, final List<Emit> output, final int lineCount) {

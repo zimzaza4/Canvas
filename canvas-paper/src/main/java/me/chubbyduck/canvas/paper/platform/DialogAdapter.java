@@ -1,6 +1,7 @@
 package me.chubbyduck.canvas.paper.platform;
 
 import io.papermc.paper.dialog.Dialog;
+import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.data.dialog.ActionButton;
 import io.papermc.paper.registry.data.dialog.DialogBase;
 import io.papermc.paper.registry.data.dialog.action.DialogAction;
@@ -8,6 +9,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
+import io.papermc.paper.registry.set.RegistrySet;
 import java.util.List;
 import me.chubbyduck.canvas.core.dialog.RenderedDialog;
 import net.kyori.adventure.nbt.api.BinaryTagHolder;
@@ -34,13 +36,18 @@ public final class DialogAdapter {
             .body(body)
             .inputs(inputs)
             .build();
-        final ActionButton exit = button(dialog.exit());
-        final DialogType type = dialog.buttons().isEmpty()
-            ? DialogType.notice(exit)
-            : DialogType.multiAction(dialog.buttons().stream().map(DialogAdapter::button).toList())
-            .columns(dialog.columns())
-            .exitAction(exit)
-            .build();
+        final ActionButton exit = dialog.exit() == null ? null : button(dialog.exit());
+        final DialogType type;
+        if (!dialog.buttons().isEmpty()) {
+            type = DialogType.multiAction(dialog.buttons().stream().map(DialogAdapter::button).toList())
+                .columns(dialog.columns())
+                .exitAction(exit)
+                .build();
+        } else if (exit != null) {
+            type = DialogType.notice(exit);
+        } else {
+            type = DialogType.dialogList(RegistrySet.keySet(RegistryKey.DIALOG), null, 1, 150);
+        }
         return Dialog.create(builder -> builder.empty().base(base).type(type));
     }
 

@@ -22,6 +22,7 @@ public class CanvasPlugin extends JavaPlugin {
             .register(Nodes.defaults())
             .requirePack(this.getConfig().getBoolean("require-pack", false))
             .start();
+        BetterHudHook.register(this);
         if (!this.getConfig().getBoolean("metrics", true)) {
             return;
         }
