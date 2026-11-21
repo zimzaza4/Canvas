@@ -26,9 +26,9 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public class ProgressBar extends Node {
 
-    private static final int TRACK_HEIGHT = 7;
-    private static final int FILL_TOP_OFFSET = 10;
-    private static final int TOTAL_HEIGHT = FILL_TOP_OFFSET + TRACK_HEIGHT;
+    private static final int DEFAULT_MIN_WIDTH = 60;
+    private static final int DEFAULT_TRACK_HEIGHT = 7;
+    private static final int DEFAULT_LABEL_GAP = 10;
 
     @SuppressWarnings("NullAway.Init")
     private static NineSlice defaultTrack;
@@ -46,8 +46,18 @@ public class ProgressBar extends Node {
     private final int currentValue;
     private final int maxValue;
     private final String unit;
+    private final @Nullable String displayValue;
+    private final @Nullable String displayDelta;
+    private final @Nullable String note;
     private final boolean lowerIsBetter;
     private final boolean showDelta;
+    private final boolean showTicks;
+    private final boolean valueBold;
+    private final int minWidth;
+    private final int trackHeight;
+    private final int labelGap;
+    private final @Nullable Integer labelColor;
+    private final @Nullable Integer valueColor;
     private final @Nullable NineSlice trackSkin;
     private final @Nullable NineSlice baseSkin;
     private final @Nullable NineSlice gainSkin;
@@ -60,8 +70,18 @@ public class ProgressBar extends Node {
         this.currentValue = 0;
         this.maxValue = 1;
         this.unit = "";
+        this.displayValue = null;
+        this.displayDelta = null;
+        this.note = null;
         this.lowerIsBetter = false;
         this.showDelta = true;
+        this.showTicks = true;
+        this.valueBold = false;
+        this.minWidth = DEFAULT_MIN_WIDTH;
+        this.trackHeight = DEFAULT_TRACK_HEIGHT;
+        this.labelGap = DEFAULT_LABEL_GAP;
+        this.labelColor = null;
+        this.valueColor = null;
         this.trackSkin = null;
         this.baseSkin = null;
         this.gainSkin = null;
@@ -75,8 +95,18 @@ public class ProgressBar extends Node {
         this.currentValue = builder.value;
         this.maxValue = Math.max(1, builder.maxValue);
         this.unit = builder.unit;
+        this.displayValue = builder.displayValue;
+        this.displayDelta = builder.displayDelta;
+        this.note = builder.note;
         this.lowerIsBetter = builder.lowerIsBetter;
         this.showDelta = builder.showDelta;
+        this.showTicks = builder.showTicks;
+        this.valueBold = builder.valueBold;
+        this.minWidth = Math.max(20, builder.minWidth);
+        this.trackHeight = Math.max(3, builder.trackHeight);
+        this.labelGap = Math.max(7, builder.labelGap);
+        this.labelColor = builder.labelColor;
+        this.valueColor = builder.valueColor;
         this.trackSkin = builder.trackSkin;
         this.baseSkin = builder.baseSkin;
         this.gainSkin = builder.gainSkin;
@@ -132,7 +162,7 @@ public class ProgressBar extends Node {
 
     @Override
     protected Size measure(final LayoutContext context) {
-        return new Size(60, TOTAL_HEIGHT);
+        return new Size(this.minWidth, this.labelGap + this.trackHeight);
     }
 
     @Override
@@ -141,31 +171,40 @@ public class ProgressBar extends Node {
         final var palette = context.theme().palette();
         final boolean light = OreSkins.isLight(palette.surface());
 
-        context.text(this.label, rect.x(), rect.y(), palette.textMuted(), false);
+        final int labelRgb = this.labelColor != null ? this.labelColor : palette.textMuted();
+        final int valueRgb = this.valueColor != null ? this.valueColor : palette.text();
+
+        context.text(this.label, rect.x(), rect.y(), labelRgb, false);
 
         final int delta = this.showDelta ? (this.currentValue - this.baseValue) : 0;
+        final String primaryText = this.displayValue != null ? this.displayValue : (this.currentValue + this.unit);
         final var valueBuilder = Component.text()
-            .append(Component.text(this.currentValue + this.unit, TextColor.color(palette.text())).decoration(TextDecoration.BOLD, true));
+            .append(Component.text(primaryText, TextColor.color(valueRgb)).decoration(TextDecoration.BOLD, this.valueBold));
+        if (this.note != null && !this.note.isEmpty()) {
+            valueBuilder.append(Component.text(this.note, TextColor.color(palette.textMuted())).decoration(TextDecoration.BOLD, false));
+        }
         if (delta != 0) {
             final boolean beneficial = this.lowerIsBetter ? delta < 0 : delta > 0;
             final int deltaColor = beneficial
                 ? (light ? 0x22781B : 0x55E855)
                 : (light ? 0xC42B2B : 0xFF6464);
-            final String signed = (delta > 0 ? "+" : "") + delta;
+            final String signed = this.displayDelta != null
+                ? this.displayDelta
+                : ((delta > 0 ? "+" : "") + delta);
             valueBuilder.append(Component.text(" " + signed, TextColor.color(deltaColor)).decoration(TextDecoration.BOLD, false));
         }
         final Component valueText = valueBuilder.build();
         final int valueWidth = context.textWidth(valueText);
         context.text(valueText, Math.max(rect.x(), rect.right() - valueWidth), rect.y());
 
-        final int barY = rect.y() + FILL_TOP_OFFSET;
-        context.nineSlice(this.trackSkin != null ? this.trackSkin : defaultTrack, new Rect(rect.x(), barY, rect.width(), TRACK_HEIGHT));
+        final int barY = rect.y() + this.labelGap;
+        context.nineSlice(this.trackSkin != null ? this.trackSkin : defaultTrack, new Rect(rect.x(), barY, rect.width(), this.trackHeight));
 
         final int innerX = rect.x() + 1;
         final int innerY = barY + 1;
         final int innerW = Math.max(0, rect.width() - 2);
-        final int innerH = TRACK_HEIGHT - 2;
-        if (innerW <= 0) {
+        final int innerH = this.trackHeight - 2;
+        if (innerW <= 0 || innerH <= 0) {
             return;
         }
 
@@ -187,7 +226,7 @@ public class ProgressBar extends Node {
             }
             final int deltaPx = currPx - basePx;
             if (deltaPx > 0) {
-                context.nineSlice(this.lowerIsBetter ? loss : gain, new Rect(innerX + basePx, innerY, deltaPx, innerH));
+                context.nineSlice(gain, new Rect(innerX + basePx, innerY, deltaPx, innerH));
             }
         } else {
             if (currPx > 0) {
@@ -195,11 +234,11 @@ public class ProgressBar extends Node {
             }
             final int deltaPx = basePx - currPx;
             if (deltaPx > 0) {
-                context.nineSlice(this.lowerIsBetter ? gain : loss, new Rect(innerX + currPx, innerY, deltaPx, innerH));
+                context.nineSlice(loss, new Rect(innerX + currPx, innerY, deltaPx, innerH));
             }
         }
 
-        if (innerW >= 16) {
+        if (this.showTicks && innerW >= 16) {
             context.nineSlice(tick, new Rect(innerX + innerW / 4, innerY, 1, innerH));
             context.nineSlice(tick, new Rect(innerX + innerW / 2, innerY, 1, innerH));
             context.nineSlice(tick, new Rect(innerX + (innerW * 3) / 4, innerY, 1, innerH));
@@ -209,8 +248,13 @@ public class ProgressBar extends Node {
     @Override
     protected void plain(final PlainContext context) {
         final int delta = this.showDelta ? (this.currentValue - this.baseValue) : 0;
-        final String suffix = delta == 0 ? "" : " (" + (delta > 0 ? "+" : "") + delta + ")";
-        context.text(Component.text(this.label + ": " + this.currentValue + this.unit + suffix));
+        final String primaryText = this.displayValue != null ? this.displayValue : (this.currentValue + this.unit);
+        final String noteText = (this.note != null && !this.note.isEmpty()) ? this.note : "";
+        final String signed = this.displayDelta != null
+            ? this.displayDelta
+            : ((delta > 0 ? "+" : "") + delta);
+        final String suffix = delta == 0 ? "" : " (" + signed + ")";
+        context.text(Component.text(this.label + ": " + primaryText + noteText + suffix));
     }
 
     public static final class Builder {
@@ -221,8 +265,18 @@ public class ProgressBar extends Node {
         private int value;
         private int maxValue = 100;
         private String unit = "";
+        private @Nullable String displayValue;
+        private @Nullable String displayDelta;
+        private @Nullable String note;
         private boolean lowerIsBetter;
         private boolean showDelta = true;
+        private boolean showTicks = true;
+        private boolean valueBold;
+        private int minWidth = DEFAULT_MIN_WIDTH;
+        private int trackHeight = DEFAULT_TRACK_HEIGHT;
+        private int labelGap = DEFAULT_LABEL_GAP;
+        private @Nullable Integer labelColor;
+        private @Nullable Integer valueColor;
         private @Nullable NineSlice trackSkin;
         private @Nullable NineSlice baseSkin;
         private @Nullable NineSlice gainSkin;
@@ -258,6 +312,21 @@ public class ProgressBar extends Node {
             return this;
         }
 
+        public Builder displayValue(final @Nullable String displayValue) {
+            this.displayValue = displayValue;
+            return this;
+        }
+
+        public Builder displayDelta(final @Nullable String displayDelta) {
+            this.displayDelta = displayDelta;
+            return this;
+        }
+
+        public Builder note(final @Nullable String note) {
+            this.note = note;
+            return this;
+        }
+
         public Builder lowerIsBetter(final boolean lowerIsBetter) {
             this.lowerIsBetter = lowerIsBetter;
             return this;
@@ -265,6 +334,41 @@ public class ProgressBar extends Node {
 
         public Builder showDelta(final boolean showDelta) {
             this.showDelta = showDelta;
+            return this;
+        }
+
+        public Builder showTicks(final boolean showTicks) {
+            this.showTicks = showTicks;
+            return this;
+        }
+
+        public Builder valueBold(final boolean valueBold) {
+            this.valueBold = valueBold;
+            return this;
+        }
+
+        public Builder minWidth(final int minWidth) {
+            this.minWidth = minWidth;
+            return this;
+        }
+
+        public Builder trackHeight(final int trackHeight) {
+            this.trackHeight = trackHeight;
+            return this;
+        }
+
+        public Builder labelGap(final int labelGap) {
+            this.labelGap = labelGap;
+            return this;
+        }
+
+        public Builder labelColor(final @Nullable Integer labelColor) {
+            this.labelColor = labelColor;
+            return this;
+        }
+
+        public Builder valueColor(final @Nullable Integer valueColor) {
+            this.valueColor = valueColor;
             return this;
         }
 
