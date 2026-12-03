@@ -5,7 +5,10 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.KeybindComponent;
+import net.kyori.adventure.text.SelectorComponent;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.kyori.adventure.text.flattener.FlattenerListener;
 import net.kyori.adventure.text.format.Style;
@@ -40,7 +43,14 @@ public final class StyledText {
         final Deque<Style> stack = new ArrayDeque<>();
         stack.push(Style.empty());
         final @Nullable Object[] pending = new @Nullable Object[1];
-        final ComponentFlattener.Builder flattenerBuilder = ComponentFlattener.basic().toBuilder();
+        final ComponentFlattener.Builder flattenerBuilder = ComponentFlattener.builder()
+            .mapper(KeybindComponent.class, KeybindComponent::keybind)
+            .mapper(SelectorComponent.class, SelectorComponent::pattern)
+            .mapper(TextComponent.class, TextComponent::content)
+            .mapper(TranslatableComponent.class, translatable -> {
+                final String fallback = translatable.fallback();
+                return fallback != null ? fallback : translatable.key();
+            });
         AdventureCompat.registerObjectMapper(
             flattenerBuilder,
             String.valueOf(OBJECT_CHAR),
