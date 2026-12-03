@@ -20,6 +20,7 @@ import me.chubbyduck.canvas.elements.Themes;
 import me.chubbyduck.canvas.node.Node;
 import me.chubbyduck.canvas.pack.CanvasPack;
 import me.chubbyduck.canvas.pack.CanvasPackBuilder;
+import me.chubbyduck.canvas.pack.PackOptions;
 import me.chubbyduck.canvas.paper.platform.PaperPlatform;
 import me.chubbyduck.canvas.session.Session;
 import me.chubbyduck.canvas.spi.CanvasPlatform;
@@ -43,6 +44,7 @@ public class CanvasRuntime {
     private final JavaPlugin plugin;
     private final List<Theme> themes;
     private final Set<Class<? extends Node>> classes;
+    private final PackOptions packOptions;
     private final PaperPlatform platform;
     private volatile CanvasPack pack;
     private volatile @Nullable SessionManager sessions;
@@ -52,11 +54,13 @@ public class CanvasRuntime {
         final JavaPlugin plugin,
         final List<Theme> themes,
         final Set<Class<? extends Node>> classes,
-        final boolean requirePack
+        final boolean requirePack,
+        final PackOptions packOptions
     ) {
         this.plugin = plugin;
         this.themes = themes;
         this.classes = classes;
+        this.packOptions = packOptions;
         this.platform = new PaperPlatform(plugin, requirePack);
         this.pack = this.rebuild();
     }
@@ -113,7 +117,9 @@ public class CanvasRuntime {
     }
 
     private CanvasPack rebuild() {
-        final CanvasPackBuilder builder = new CanvasPackBuilder().registerTheme(this.themes.toArray(Theme[]::new));
+        final CanvasPackBuilder builder = new CanvasPackBuilder()
+            .registerTheme(this.themes.toArray(Theme[]::new))
+            .options(this.packOptions);
         for (final Class<? extends Node> type : this.classes) {
             builder.register(type);
         }
@@ -206,6 +212,7 @@ public class CanvasRuntime {
         private final List<Theme> themes = new ArrayList<>();
         private final Set<Class<? extends Node>> classes = new LinkedHashSet<>();
         private boolean requirePack;
+        private PackOptions packOptions = PackOptions.DEFAULT;
 
         private Builder(final JavaPlugin plugin) {
             this.plugin = plugin;
@@ -235,6 +242,30 @@ public class CanvasRuntime {
             return this;
         }
 
+        /**
+         * Whether the generated pack includes the vanilla {@code core/gui} focus-outline patch; on by default.
+         */
+        public Builder hideFocusOutline(final boolean hideFocusOutline) {
+            this.packOptions = this.packOptions.withHideFocusOutline(hideFocusOutline);
+            return this;
+        }
+
+        /**
+         * Whether the generated pack disables dialog background blur and inworld tint; on by default.
+         */
+        public Builder hideDialogBlur(final boolean hideDialogBlur) {
+            this.packOptions = this.packOptions.withHideDialogBlur(hideDialogBlur);
+            return this;
+        }
+
+        /**
+         * Whether the generated pack hides the vanilla dialog warning button sprites; on by default.
+         */
+        public Builder hideDialogWarning(final boolean hideDialogWarning) {
+            this.packOptions = this.packOptions.withHideDialogWarning(hideDialogWarning);
+            return this;
+        }
+
         public CanvasRuntime start() {
             if (current != null) {
                 throw new IllegalStateException("Canvas is already started (by another plugin?)");
@@ -242,7 +273,13 @@ public class CanvasRuntime {
             if (this.themes.isEmpty()) {
                 this.themes.add(Themes.ORE_DARK);
             }
-            final CanvasRuntime runtime = new CanvasRuntime(this.plugin, this.themes, this.classes, this.requirePack);
+            final CanvasRuntime runtime = new CanvasRuntime(
+                this.plugin,
+                this.themes,
+                this.classes,
+                this.requirePack,
+                this.packOptions
+            );
             current = runtime;
             Bukkit.getPluginManager().registerEvents(new CanvasListener(runtime), this.plugin);
             return runtime;

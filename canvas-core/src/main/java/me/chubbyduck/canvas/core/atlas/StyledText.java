@@ -5,13 +5,11 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.ObjectComponent;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.kyori.adventure.text.flattener.FlattenerListener;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.object.ObjectContents;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -41,13 +39,14 @@ public final class StyledText {
         final List<Run> runs = new ArrayList<>();
         final Deque<Style> stack = new ArrayDeque<>();
         stack.push(Style.empty());
-        final @Nullable ObjectContents[] pending = new @Nullable ObjectContents[1];
-        final ComponentFlattener flattener = ComponentFlattener.basic().toBuilder()
-            .mapper(ObjectComponent.class, object -> {
-                pending[0] = object.contents();
-                return String.valueOf(OBJECT_CHAR);
-            })
-            .build();
+        final @Nullable Object[] pending = new @Nullable Object[1];
+        final ComponentFlattener.Builder flattenerBuilder = ComponentFlattener.basic().toBuilder();
+        AdventureCompat.registerObjectMapper(
+            flattenerBuilder,
+            String.valueOf(OBJECT_CHAR),
+            contents -> pending[0] = contents
+        );
+        final ComponentFlattener flattener = flattenerBuilder.build();
         flattener.flatten(component, new FlattenerListener() {
             @Override
             public void pushStyle(final Style style) {
@@ -56,7 +55,7 @@ public final class StyledText {
 
             @Override
             public void component(final String text) {
-                final ObjectContents object = pending[0];
+                final Object object = pending[0];
                 if (object != null) {
                     runs.add(new Run(String.valueOf(OBJECT_CHAR), stack.getFirst(), object));
                     pending[0] = null;
@@ -77,7 +76,7 @@ public final class StyledText {
     }
 
     public static boolean hasObjects(final Component component) {
-        if (component instanceof ObjectComponent) {
+        if (AdventureCompat.isObjectComponent(component)) {
             return true;
         }
         for (final Component child : component.children()) {
@@ -256,7 +255,7 @@ public final class StyledText {
                 }
                 run.setLength(0);
                 style = null;
-                out.append(Component.object(cell.object).style(cell.style));
+                out.append(AdventureCompat.objectComponent(cell.object, cell.style));
                 continue;
             }
             if (style != null && !style.equals(cell.style)) {
@@ -275,7 +274,7 @@ public final class StyledText {
     /**
      * A piece of text with one style, or a single object.
      */
-    public record Run(String text, Style style, @Nullable ObjectContents object) {
+    public record Run(String text, Style style, @Nullable Object object) {
 
         public Run(final String text, final Style style) {
             this(text, style, null);
@@ -293,7 +292,7 @@ public final class StyledText {
     /**
      * One character (or object) with its style and advance.
      */
-    private record Cell(int character, Style style, int advance, @Nullable ObjectContents object) {
+    private record Cell(int character, Style style, int advance, @Nullable Object object) {
 
         boolean isSpace() {
             return this.object == null && this.character == ' ';

@@ -1,5 +1,8 @@
 package me.chubbyduck.canvas.pack.internal;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,6 +47,17 @@ public final class PackWriter {
      */
     private static final int BASELINE = 7;
     private static final int TEXT_HEIGHT = 8;
+    private static final String NO_DIALOG_BLUR_PREFIX = "/canvas/pack/no_dialog_blur/";
+    private static final List<String> NO_DIALOG_BLUR_FILES = List.of(
+        "assets/minecraft/post_effect/blur.json",
+        "assets/minecraft/textures/gui/inworld_menu_background.png"
+    );
+    private static final String HIDE_DIALOG_WARNING_PREFIX = "/canvas/pack/hide_dialog_warning/";
+    private static final List<String> HIDE_DIALOG_WARNING_FILES = List.of(
+        "assets/minecraft/textures/gui/sprites/dialog/warning_button.png",
+        "assets/minecraft/textures/gui/sprites/dialog/warning_button_disabled.png",
+        "assets/minecraft/textures/gui/sprites/dialog/warning_button_highlighted.png"
+    );
 
     private PackWriter() {
     }
@@ -70,13 +84,36 @@ public final class PackWriter {
                 + bitmap(VANILLA_ASCII, TEXT_HEIGHT, BASELINE - dy, ASCII_ROWS) + "]}"));
         }
 
-        if (!options.hideFocusOutline()) {
-            return files;
+        if (options.hideDialogBlur()) {
+            putBundledResources(files, NO_DIALOG_BLUR_PREFIX, NO_DIALOG_BLUR_FILES);
         }
-        for (final FocusOutlineShader.Variant variant : FocusOutlineShader.VARIANTS) {
-            files.put(variant.directory() + "/" + FocusOutlineShader.PATH, utf8(variant.source()));
+        if (options.hideDialogWarning()) {
+            putBundledResources(files, HIDE_DIALOG_WARNING_PREFIX, HIDE_DIALOG_WARNING_FILES);
+        }
+        if (options.hideFocusOutline()) {
+            for (final FocusOutlineShader.Variant variant : FocusOutlineShader.VARIANTS) {
+                files.put(variant.directory() + "/" + FocusOutlineShader.PATH, utf8(variant.source()));
+            }
         }
         return files;
+    }
+
+    private static void putBundledResources(
+        final Map<String, byte[]> files,
+        final String resourcePrefix,
+        final List<String> paths
+    ) {
+        for (final String path : paths) {
+            final String resourcePath = resourcePrefix + path;
+            try (final InputStream stream = PackWriter.class.getResourceAsStream(resourcePath)) {
+                if (stream == null) {
+                    throw new IllegalStateException("Missing bundled Canvas resource: " + resourcePath);
+                }
+                files.put(path, stream.readAllBytes());
+            } catch (final IOException exception) {
+                throw new UncheckedIOException("Failed to read bundled Canvas resource: " + resourcePath, exception);
+            }
+        }
     }
 
     private static String font(final String name) {

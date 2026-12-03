@@ -42,12 +42,12 @@ public final class FocusOutlineShader {
         + "}\n";
 
     public static final List<Variant> VARIANTS = List.of(
-        // 1.21.7 - 1.21.8
-        new Variant(64, 64, "canvas_focus_64", legacySource("150", true)),
+        // 1.21.6 - 1.21.8
+        new Variant(63, 64, "canvas_focus_63", legacySource("150", true)),
         // 1.21.9 - 1.21.10
-        new Variant(69, 69, "canvas_focus_69", legacySource("330", true)),
+        new Variant(65, 69, "canvas_focus_69", legacySource("330", true)),
         // 1.21.11, 26.1 and 26.2 share one gui.fsh
-        new Variant(75, 88, "canvas_focus_75", legacySource("330", false)),
+        new Variant(70, 96, "canvas_focus_75", legacySource("330", false)),
         // 26.3: separate shader objects, explicit locations, TextureMat moved up
         new Variant(97, 97, "canvas_focus_97", SOURCE_26_3)
     );

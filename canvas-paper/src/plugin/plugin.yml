@@ -1,7 +1,7 @@
 name: Canvas
 version: '${version}'
 main: me.chubbyduck.canvas.paper.CanvasPlugin
-api-version: '26.3'
+api-version: '1.21.6'
 softdepend: [BetterHud]
 description: Dialog UIs drawn with resource pack glyphs.
 website: https://github.com/Chubbyduck1/Canvas

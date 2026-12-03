@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import me.chubbyduck.canvas.core.atlas.AdventureCompat;
 import me.chubbyduck.canvas.core.atlas.ArabicShaper;
 import me.chubbyduck.canvas.core.atlas.GlyphAtlas;
 import me.chubbyduck.canvas.core.atlas.StyledText;
@@ -12,11 +13,9 @@ import me.chubbyduck.canvas.core.atlas.TextMetrics;
 import me.chubbyduck.canvas.core.render.PaintedFrame;
 import me.chubbyduck.canvas.layout.Rect;
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import net.kyori.adventure.text.TextComponent;
-import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
@@ -336,7 +335,7 @@ public class GlyphCompiler {
             return;
         }
         final Emit emission = new Emit(operation.x(), row, row, 0, operation.order(), "", StyledText.OBJECT_ADVANCE, true, null);
-        emission.object = Component.object(operation.contents()).style(OBJECT_STYLE);
+        emission.object = AdventureCompat.objectComponent(operation.contents(), OBJECT_STYLE);
         output.add(emission);
     }
 
@@ -474,7 +473,7 @@ public class GlyphCompiler {
 
     private Style hitStyle(final Style base, final PaintedFrame.Hit hit, final String payload) {
         final Style.Builder style = base.toBuilder()
-            .clickEvent(ClickEvent.custom(RenderedDialog.ACTION, BinaryTagHolder.binaryTagHolder(payload)));
+            .clickEvent(AdventureCompat.customClickEvent(RenderedDialog.ACTION, payload));
         if (hit.tooltip() != null) {
             style.hoverEvent(HoverEvent.showText(hit.tooltip()));
         }

@@ -21,6 +21,9 @@ public class CanvasPlugin extends JavaPlugin {
             .registerTheme(Themes.ORE_DARK, Themes.ORE)
             .register(Nodes.defaults())
             .requirePack(this.getConfig().getBoolean("require-pack", false))
+            .hideFocusOutline(this.getConfig().getBoolean("hide-focus-outline", true))
+            .hideDialogBlur(this.getConfig().getBoolean("hide-dialog-blur", true))
+            .hideDialogWarning(this.getConfig().getBoolean("hide-dialog-warning", true))
             .start();
         BetterHudHook.register(this);
         if (!this.getConfig().getBoolean("metrics", true)) {

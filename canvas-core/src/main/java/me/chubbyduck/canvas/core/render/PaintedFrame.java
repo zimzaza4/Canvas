@@ -41,10 +41,9 @@ public record PaintedFrame(
     }
 
     /**
-     * An object component (atlas sprite or player head).
+     * An object component (atlas sprite or player head, backed by {@code ObjectContents} on 1.21.9+).
      */
-    public record ObjectOp(net.kyori.adventure.text.object.ObjectContents contents, int x, int y,
-                           long order) implements DrawOp {
+    public record ObjectOp(Object contents, int x, int y, long order) implements DrawOp {
 
         public int row() {
             return Math.floorDiv(this.y + 4, 9);

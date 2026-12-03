@@ -2,5 +2,14 @@
 # true: players get plain dialogs until a resource pack reports it loaded.
 require-pack: false
 
+# Patch vanilla core/gui shader to hide the white focus outline around clicked dialog canvases.
+hide-focus-outline: true
+
+# Disable dialog background blur and dark inworld menu background tint (NoDialogBlur).
+hide-dialog-blur: true
+
+# Hide the vanilla dialog warning button sprite (HideDialogWarning).
+hide-dialog-warning: true
+
 # Anonymous usage statistics on bstats.org.
 metrics: true

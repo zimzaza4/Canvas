@@ -25,7 +25,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.object.ObjectContents;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -317,7 +316,7 @@ public class Renderer {
             final int drawY = nativeObject ? Math.floorDiv(y + 4, 9) * 9 : y;
             int cursor = x;
             for (final StyledText.Run run : runs) {
-                final ObjectContents object = run.object();
+                final Object object = run.object();
                 if (object != null) {
                     if (Math.floorMod(y, 9) != 0) {
                         this.warnings.add("Object in text from " + this.who() + " at y=" + y
